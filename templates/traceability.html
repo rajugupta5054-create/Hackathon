@@ -1,0 +1,820 @@
+{% comment %} <h2>Traceability Report</h2>
+
+<a href="/dashboard">Back</a> |
+
+<hr>
+
+<table border="1">
+<tr>
+    <th>Part Name</th>
+    <th>Stage</th>
+    <th>Updated By</th>
+    <th>Download File</th>
+    <th>Date</th>
+    <th>Action</th>
+</tr>
+
+{% for record in records %}
+<tr>
+    <td>{{ record.part_name }}</td>
+    <td>{{ record.stage }}</td>
+    <td>{{ record.updated_by }}</td>
+
+    <td>
+        {% if record.file_name %}
+            <a href="{{ url_for('download_file', filename=record.file_name) }}">Download</a>
+        {% else %}
+            No File
+        {% endif %}
+    </td>
+
+    <td>{{ record.timestamp }}</td>
+
+    <td>
+        <a href="{{ url_for('edit_trace', id=record.id) }}">Edit</a> |
+        <a href="{{ url_for('delete_trace', id=record.id) }}"
+           onclick="return confirm('Are you sure you want to delete this record?')">
+           Delete
+        </a>
+    </td>
+</tr>
+{% endfor %}
+</table> {% endcomment %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge - Traceability: {{ records[0].part_name if records else 'Part' }}</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Professional Header */
+        .header {
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .header-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.15);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 8px 16px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+
+        .nav-item.active {
+            color: #2563eb;
+            background: #eef2ff;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-badge {
+            background: #f1f5f9;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .notification-badge:hover {
+            background: #e2e8f0;
+            color: #2563eb;
+        }
+
+        .notification-badge.has-notification::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px 6px 6px;
+            background: #f8fafc;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-profile:hover {
+            background: #f1f5f9;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-info {
+            line-height: 1.4;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 30px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            color: #2563eb;
+        }
+
+        .breadcrumb i {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header h1 i {
+            color: #8b5cf6;
+            font-size: 32px;
+            background: #ede9fe;
+            padding: 10px;
+            border-radius: 16px;
+        }
+
+        .part-badge {
+            background: #8b5cf6;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .part-badge i {
+            font-size: 18px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            box-shadow: 0 8px 16px rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #8b5cf6;
+            color: #8b5cf6;
+        }
+
+        /* Timeline */
+        .timeline-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+            overflow: hidden;
+        }
+
+        .timeline-header {
+            padding: 24px 30px;
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .timeline-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline-header h2 i {
+            color: #8b5cf6;
+        }
+
+        .record-count {
+            background: #ede9fe;
+            color: #6d28d9;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .timeline-body {
+            padding: 30px;
+        }
+
+        /* Timeline Items */
+        .timeline-item {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 60px;
+            bottom: -24px;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-icon {
+            width: 50px;
+            height: 50px;
+            background: #ede9fe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8b5cf6;
+            font-size: 20px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+            border: 4px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .timeline-icon.cad { background: #dbeafe; color: #2563eb; }
+        .timeline-icon.build { background: #fed7aa; color: #c2410c; }
+        .timeline-icon.inspection { background: #dcfce7; color: #16a34a; }
+
+        .timeline-content {
+            flex: 1;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #eef2f6;
+            transition: all 0.2s;
+        }
+
+        .timeline-content:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border-color: #8b5cf6;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .stage-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stage-badge.cad {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .stage-badge.build {
+            background: #fed7aa;
+            color: #c2410c;
+        }
+
+        .stage-badge.inspection {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .action-btn.edit {
+            background: #8b5cf6;
+        }
+
+        .action-btn.edit:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.delete {
+            background: #ef4444;
+        }
+
+        .action-btn.delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #eef2f6;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .info-label i {
+            color: #8b5cf6;
+            font-size: 12px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 14px;
+        }
+
+        .hash-value {
+            font-family: monospace;
+            font-size: 12px;
+            color: #475569;
+            word-break: break-all;
+        }
+
+        .file-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .file-link {
+            padding: 8px 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #475569;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .file-link:hover {
+            background: #8b5cf6;
+            border-color: #8b5cf6;
+            color: white;
+        }
+
+        .file-link i {
+            color: #8b5cf6;
+        }
+
+        .file-link:hover i {
+            color: white;
+        }
+
+        /* Footer Actions */
+        .footer-actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 16px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .footer-left {
+            display: flex;
+            gap: 12px;
+        }
+
+        .footer-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .timeline-item {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .timeline-item::before {
+                display: none;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .footer-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .footer-left, .footer-right {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-area">
+                <div class="logo-icon">TF</div>
+                <span class="logo-text">TraceForge</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="/Home" class="nav-item">Home</a>
+                <a href="/About" class="nav-item">About</a>
+                <a href="/Contact" class="nav-item">Contact</a>
+                <a href="/dashboard" class="nav-item">Dashboard</a>
+                <a href="/cad_page" class="nav-item">CAD</a>
+                <a href="/build_page" class="nav-item">BUILD</a>
+                <a href="/inspection_page" class="nav-item">INSPECTION</a>
+                <a href="/trace_search" class="nav-item active">Traceability</a>
+            </nav>
+            
+            <div class="user-menu">
+                <div class="notification-badge has-notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="user-avatar">{{ session.get('user', 'U')[0] }}</div>
+                    <div class="user-info">
+                        <div class="user-name">{{ session.get('user', 'User') }}</div>
+                        <div class="user-role">{{ session.get('role', 'User') }}</div>
+                    </div>
+                    <i class="fas fa-chevron-down" style="color: #94a3b8; font-size: 12px;"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="/trace_search">Traceability Search</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ records[0].part_name if records else 'Part Details' }}</span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-sitemap"></i>
+                Traceability Timeline
+            </h1>
+            <div class="part-badge">
+                <i class="fas fa-cube"></i>
+                {{ records[0].part_name if records else 'Part' }}
+            </div>
+        </div>
+
+        <!-- Timeline Container -->
+        <div class="timeline-container">
+            <div class="timeline-header">
+                <h2>
+                    <i class="fas fa-history"></i>
+                    Complete Lifecycle History
+                </h2>
+                <span class="record-count">{{ records|length }} record{% if records|length != 1 %}s{% endif %} found</span>
+            </div>
+            <div class="timeline-body">
+                {% for record in records %}
+                <div class="timeline-item">
+                    <div class="timeline-icon {{ record.stage.lower() }}">
+                        <i class="fas 
+                            {% if record.stage.lower() == 'cad' %}fa-cube
+                            {% elif record.stage.lower() == 'build' %}fa-industry
+                            {% elif record.stage.lower() == 'inspection' %}fa-clipboard-check
+                            {% else %}fa-code-branch{% endif %}">
+                        </i>
+                    </div>
+                    
+                    <div class="timeline-content">
+                        <div class="content-header">
+                            <span class="stage-badge {{ record.stage.lower() }}">
+                                <i class="fas 
+                                    {% if record.stage.lower() == 'cad' %}fa-cube
+                                    {% elif record.stage.lower() == 'build' %}fa-industry
+                                    {% elif record.stage.lower() == 'inspection' %}fa-clipboard-check
+                                    {% endif %}">
+                                </i>
+                                {{ record.stage }} Module
+                            </span>
+                            
+                            <div class="action-buttons">
+                                <a href="/edit_trace/{{ record.id }}" class="action-btn edit" title="Edit Record">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="/delete_trace/{{ record.id }}" class="action-btn delete" title="Delete Record" onclick="return confirm('Are you sure you want to delete this record?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-user"></i>
+                                    Performed By
+                                </div>
+                                <div class="info-value">{{ record.performed_by }}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="far fa-calendar"></i>
+                                    Timestamp
+                                </div>
+                                <div class="info-value">{{ record.timestamp }}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-fingerprint"></i>
+                                    Hash Value
+                                </div>
+                                <div class="info-value hash-value">{{ record.hash_value }}</div>
+                            </div>
+                        </div>
+
+                        {% if record.file_name %}
+                        <div class="file-section">
+                            <a href="/download/{{ record.file_name }}" class="file-link">
+                                <i class="fas fa-file"></i>
+                                {{ record.file_name }}
+                            </a>
+                            <span class="file-link" style="cursor: default;">
+                                <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                                File Attached
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="footer-actions">
+            <div class="footer-left">
+                <a href="/trace_search" class="btn btn-secondary">
+                    <i class="fas fa-search"></i>
+                    New Search
+                </a>
+                <a href="/dashboard" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Dashboard
+                </a>
+            </div>
+            <div class="footer-right">
+                {% if session.get('role') in ['Admin', 'SuperAdmin'] %}
+                <a href="/register" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Create User
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>

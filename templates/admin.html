@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #0b326d; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        th, td { padding: 12px; text-align: left; border: 1px solid #ddd; }
+        th { background: #007bff; color: white; }
+        .section { margin: 30px 0; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Admin Dashboard - Full Access</h1>
+    <a href="/dashboard" class="btn">Back to Dashboard</a>
+    
+    <div class="section">
+        <h2>Users ({{ users|length }})</h2>
+        <table>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr>
+            {% for u in users %}
+            <tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Design Files ({{ designs|length }})</h2>
+        <table>
+            <tr><th>ID</th><th>Part ID</th><th>File Path</th><th>Hash</th><th>Timestamp</th></tr>
+            {% for d in designs %}
+            <tr><td>{{ d.id }}</td><td>{{ d.part_id }}</td><td>{{ d.file_path }}</td><td>{{ d.hash_value[:16] }}...</td><td>{{ d.timestamp }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Build Parameters ({{ builds|length }})</h2>
+        <table>
+            <tr><th>ID</th><th>Part ID</th><th>Machine</th><th>Material</th><th>Layer</th><th>Temp</th></tr>
+            {% for b in builds %}
+            <tr><td>{{ b.id }}</td><td>{{ b.part_id }}</td><td>{{ b.machine_name }}</td><td>{{ b.material }}</td><td>{{ b.layer_thickness }}</td><td>{{ b.temperature }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Process Logs ({{ logs|length }})</h2>
+        <table>
+            <tr><th>ID</th><th>Part ID</th><th>Sensor File</th><th>Hash</th><th>Timestamp</th></tr>
+            {% for l in logs %}
+            <tr><td>{{ l.id }}</td><td>{{ l.part_id }}</td><td>{{ l.sensor_file_path }}</td><td>{{ l.sensor_hash[:16] }}...</td><td>{{ l.timestamp }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Inspection Reports ({{ inspections|length }})</h2>
+        <table>
+            <tr><th>ID</th><th>Part ID</th><th>Result</th><th>Approved</th><th>Hash</th></tr>
+            {% for i in inspections %}
+            <tr><td>{{ i.id }}</td><td>{{ i.part_id }}</td><td>{{ i.inspection_result }}</td><td>{{ i.approved }}</td><td>{{ i.report_hash[:16] }}...</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Blockchain Status</h2>
+        <p><strong>Total Blocks:</strong> {{ blockchain.chain|length }}</p>
+        <p><strong>Valid:</strong> {{ blockchain.is_valid() }}</p>
+    </div>
+</body>
+</html>

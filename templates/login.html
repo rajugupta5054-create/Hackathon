@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TraceForge Login</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #31daec, #038796);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding: 10px;
+}
+
+.container {
+    text-align:center;
+    width:100%;
+    max-width:400px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px 25px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    box-sizing:border-box;
+}
+
+/* Logo Section */
+.logo {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.logo-img {
+  width: 300px;
+  max-width: 150%;
+  height: auto;
+}
+
+.logo img:hover {
+    transform: scale(1.1);
+}
+
+/* Headings */
+h2 {
+    color:#003c8f;
+    margin-bottom:5px;
+    font-size:24px;
+}
+
+.subtitle {
+    font-size:14px;
+    margin-bottom:20px;
+    color:#555;
+}
+
+/* Input Fields */
+input {
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15);
+    transition:0.3s;
+    font-size:14px;
+    box-sizing:border-box;
+}
+
+input:focus {
+    outline:none;
+    box-shadow:0 2px 8px rgba(0,0,0,0.3);
+    transform:scale(1.02);
+}
+
+/* Forgot Password */
+.forgot {
+    text-align:right;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+.forgot a {
+    color:#038796;
+    text-decoration:none;
+    transition:0.3s;
+}
+
+.forgot a:hover {
+    text-decoration:underline;
+    color:#0c7c6f;
+}
+
+/* Button */
+button {
+    width:100%;
+    padding:12px;
+    background:#038796;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover {
+    background:#0c7c6f;
+}
+
+/* Responsive Styles */
+@media (max-width:480px) {
+    h2 { font-size:20px; }
+    input, button { padding:10px; font-size:14px; }
+    .container { padding:25px 15px; }
+    .logo img { width:150px; } /* smaller logo on mobile */
+}
+
+@media (min-width:481px) and (max-width:768px) {
+    h2 { font-size:22px; }
+    input, button { padding:11px; font-size:15px; }
+    .container { padding:28px 20px; }
+    .logo img { width:180px; } /* tablet logo size */
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="logo"> 
+    <img src="https://copilot.microsoft.com/th/id/BCO.593de134-8c9c-4c21-8afd-c37872be9a21.png" 
+    alt="TraceForge Logo" 
+    width="200" 
+    height="auto">
+    </div>
+
+    <h2>Welcome to TraceForge</h2>
+    <p class="subtitle">Login to your account</p>
+
+    <form method="POST" action="/login">
+        <input type="email" name="email" placeholder="Email address" required>
+        <input type="password" name="password" placeholder="Password" required>
+
+    <div class="forgot">
+    <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+    </div>
+
+        <button type="submit">Login</button>
+    </form>
+</div>
+</body>
+</html>

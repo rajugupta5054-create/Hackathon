@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>{{ title }} | TraceForge</title>
+
+<link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#eef2ff,#e0f7fa);
+    margin:0;
+}
+
+/* HEADER */
+.header{
+    background: linear-gradient(90deg,#007bff,#00c6ff);
+    color:white;
+    padding:15px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* LOGO TITLE */
+.logo{
+    font-family: 'Orbitron', sans-serif;
+    font-size:26px;
+    letter-spacing:2px;
+}
+
+/* NAV LINKS */
+.nav a{
+    color:white;
+    text-decoration:none;
+    margin-left:20px;
+    font-weight:500;
+    padding:6px 10px;
+    border-radius:6px;
+    transition:0.3s;
+}
+
+.nav a:hover{
+    background:rgba(255,255,255,0.2);
+}
+
+/* BUTTON STYLE */
+.btn{
+    padding:8px 14px;
+    background:#00e676;
+    color:white;
+    border-radius:6px;
+    text-decoration:none;
+    font-weight:500;
+}
+
+.btn:hover{
+    background:#00c853;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+    <div class="logo">⚙ TraceForge</div>
+
+    <div class="nav">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/parts">Parts</a>
+        <a href="/cad">CAD</a>
+        <a href="/logout" class="btn">Logout</a>
+    </div>
+
+</div>
+
+</body>
+</html>

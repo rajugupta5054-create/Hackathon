@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Traceability</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 40px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            width: 400px;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Edit Traceability Record</h2>
+
+    <form method="POST">
+
+        <label>Part Name:</label>
+        <input type="text" name="part_name"
+               value="{{ record.part_name }}" required>
+
+        <label>Stage:</label>
+        <input type="text" name="stage"
+               value="{{ record.stage }}" required>
+
+        <label>Updated By:</label>
+        <input type="text" name="updated_by" value="{{ record.updated_by }}">
+
+         <label>Change File:</label>
+    <input type="file" name="file">
+
+        <label>Last Updated:</label>
+        <input type="text" value="{{ record.timestamp }}" readonly>
+
+        <button type="submit" class="btn">Update Record</button>
+
+    </form>
+
+    <a class="back-link" href="/traceability/{{ record.part_name }}">
+        ← Back to Traceability
+    </a>
+
+</div>
+
+</body>
+</html>
