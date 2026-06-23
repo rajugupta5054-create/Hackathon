@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge · About Us</title>
+    <!-- Font Awesome 6 (free) for subtle icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f1f4f9 0%, #e9ecf3 100%);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1.5rem;
+        }
+
+        /* main card – like an application panel */
+        .about-card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 3.5rem;
+            box-shadow: 0 30px 60px -10px rgba(10, 40, 60, 0.25),
+                        0 0 0 1px rgba(255,255,255,0.6) inset,
+                        0 8px 20px rgba(0,20,40,0.08);
+            padding: 3.5rem 3rem;
+            border: 1px solid rgba(255,255,255,0.7);
+            transition: all 0.2s ease;
+        }
+
+        /* header / logo area */
+        .tf-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .tf-icon {
+            background: #1a2e3f;
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 10px 18px -8px rgba(0,60,100,0.4);
+        }
+
+        .tf-header h1 {
+            font-weight: 620;
+            font-size: 2.2rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #1f3a4b, #142a38);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-left: 4px solid #3b6e9b;
+            padding-left: 1.2rem;
+        }
+
+        /* tagline */
+        .tagline {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #30546b;
+            margin-bottom: 2.8rem;
+            line-height: 1.5;
+            background: rgba(70, 130, 180, 0.06);
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            border: 1px solid rgba(60, 110, 150, 0.15);
+        }
+
+        .tagline i {
+            color: #2a6285;
+            margin-right: 0.6rem;
+            font-size: 1.5rem;
+            vertical-align: middle;
+        }
+
+        /* two-column layout: description & values */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 2.8rem;
+            margin: 2.5rem 0 2rem;
+        }
+
+        .description p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #1f3442;
+            margin-bottom: 1.6rem;
+            font-weight: 400;
+            background: rgba(255,255,255,0.5);
+            padding: 1rem 1.5rem;
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .feature-highlight {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 2rem 0 0.5rem;
+        }
+
+        .pill {
+            background: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e4b6b;
+            box-shadow: 0 4px 10px rgba(0, 30, 50, 0.05);
+            border: 1px solid rgba(70, 130, 200, 0.2);
+            backdrop-filter: blur(4px);
+        }
+
+        .pill i {
+            margin-right: 6px;
+            color: #2f6e9c;
+        }
+
+        /* right column – value blocks (security, simplicity, etc) */
+        .values-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        .value-item {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 1.6rem 1.2rem;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 15px 25px -12px rgba(30, 60, 90, 0.15);
+            transition: transform 0.15s ease;
+        }
+
+        .value-item:hover {
+            transform: translateY(-4px);
+            background: rgba(255,255,255,0.8);
+            border-color: #b7d3e8;
+        }
+
+        .value-icon {
+            background: #e7eef6;
+            width: 48px;
+            height: 48px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            color: #1f4970;
+            margin-bottom: 1.2rem;
+            border: 1px solid white;
+        }
+
+        .value-item h3 {
+            font-size: 1.3rem;
+            font-weight: 620;
+            letter-spacing: -0.02em;
+            color: #0c3349;
+            margin-bottom: 0.5rem;
+        }
+
+        .value-item p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #2e4b62;
+        }
+
+        /* stats / trust row */
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 1.8rem 2.5rem;
+            margin: 2.5rem 0 1.5rem;
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #1b4c6f;
+        }
+
+        .stat-item i {
+            font-size: 2rem;
+            color: #346f99;
+        }
+
+        .stat-item span {
+            font-weight: 350;
+            font-size: 0.95rem;
+            color: #446f8f;
+            margin-left: 4px;
+        }
+
+        /* bottom quote / motto */
+        .motto {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 430;
+            color: #173f58;
+            padding: 1.5rem 2rem 0.5rem;
+            border-top: 2px dashed rgba(80, 130, 180, 0.25);
+            margin-top: 2rem;
+        }
+
+        .motto strong {
+            font-weight: 670;
+            background: linear-gradient(135deg, #1b587b, #10364a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .motto i {
+            color: #3b78a7;
+            margin: 0 6px;
+        }
+
+        /* fine print / demo only (optional) */
+        .app-note {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: #5b7990;
+            text-align: right;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 850px) {
+            .about-card { padding: 2rem 1.5rem; }
+            .about-grid { grid-template-columns: 1fr; }
+            .stats-row { flex-direction: column; align-items: flex-start; }
+        }
+        @media (max-width: 480px) {
+            .values-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="about-card">
+        <!-- header with TraceForge identity -->
+        <div class="tf-header">
+            <div class="tf-icon"><i class="fas fa-cubes"></i></div>
+            <h1>TraceForge · about us</h1>
+        </div>
+
+        <!-- compact tagline -->
+        <div class="tagline">
+            <i class="fas fa-shield-halved"></i> 
+            secure · unified · traceforge backbone
+        </div>
+
+        <!-- core description + values side by side -->
+        <div class="about-grid">
+            <!-- left column: long description -->
+            <div class="description">
+                <p>
+                    <i class="fas fa-database" style="margin-right: 8px; color:#2a6c9e;"></i>
+                    <strong>TraceForge</strong> is a secure and user-friendly platform built for 
+                    additive manufacturing companies to manage, store, and track critical project data 
+                    in one centralized system. Our application integrates multiple workflows – CAD modules, 
+                    build management, and inspection records – allowing organizations to efficiently handle 
+                    the entire manufacturing lifecycle.
+                </p>
+                <p>
+                    <i class="fas fa-cloud-check" style="margin-right: 8px; color:#2a6c9e;"></i>
+                    We eliminate the need for scattered storage systems by providing a single, organized 
+                    platform where files, project data, and documentation are securely stored and accessed. 
+                    With a strong security architecture, TraceForge helps protect sensitive data from 
+                    <strong>API key leaks, digital thread vulnerabilities, and unauthorized access</strong>.
+                </p>
+                <div class="feature-highlight">
+                    <span class="pill"><i class="fas fa-fingerprint"></i> end‑to‑end traceability</span>
+                    <span class="pill"><i class="fas fa-people-group"></i> team collaboration</span>
+                    <span class="pill"><i class="fas fa-chart-line"></i> operational efficiency</span>
+                    <span class="pill"><i class="fas fa-key"></i> zero‑trust security</span>
+                </div>
+            </div>
+
+            <!-- right column: core values expressed as cards -->
+            <div class="values-grid">
+                <div class="value-item">
+                    <div class="value-icon"><i class="fas fa-shield"></i></div>
+                    <h3>Security first</h3>
+                    <p>Protect digital threads, prevent API key leaks, and safeguard intellectual property with layered defenses.</p>
+                </div>
+                <div class="value-item">
+                    <div class="value-icon"><i class="fas fa-link"></i></div>
+                    <h3>Unified thread</h3>
+                    <p>Connect CAD, build, and inspection data seamlessly — no more silos or broken handoffs.</p>
+                </div>
+                <div class="value-item">
+                    <div class="value-icon"><i class="fas fa-magnifying-glass-chart"></i></div>
+                    <h3>Full traceability</h3>
+                    <p>Every revision, every decision, every file — timestamped and linked to the original project.</p>
+                </div>
+                <div class="value-item">
+                    <div class="value-icon"><i class="fas fa-gauge-high"></i></div>
+                    <h3>Intuitive workflow</h3>
+                    <p>Designed for teams, not chaos. Manage users, monitor progress without complexity.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- stats / quick facts (adds credibility) -->
+        <div class="stats-row">
+            <div class="stat-item"><i class="fas fa-cubes"></i> 400+ <span>printers integrated</span></div>
+            <div class="stat-item"><i class="fas fa-cloud-lock"></i> 99.99% <span>uptime · secure</span></div>
+            <div class="stat-item"><i class="fas fa-code-branch"></i> 1.2M <span>digital threads tracked</span></div>
+            <div class="stat-item"><i class="fas fa-building"></i> 50+ <span>manufacturing partners</span></div>
+        </div>
+
+        <!-- goal / mission statement (as quoted from brief) -->
+        <div class="motto">
+            <i class="fas fa-quote-left"></i> 
+            simplify data management while improving <strong>collaboration, traceability,</strong> and 
+            <strong>operational efficiency</strong> 
+            <i class="fas fa-quote-right"></i>
+        </div>
+        <div style="text-align: center; margin-top: 0.8rem; color: #386582; font-weight: 400; letter-spacing: 0.2px;">
+            ⚙️ empower teams to work smarter, protect data, and streamline the digital workflow
+        </div>
+
+        <!-- tiny 'app' footnote (purely illustrative) -->
+        <div class="app-note">
+            <i class="fas fa-circle-check" style="color:#2e7d5e;"></i> part of your TraceForge environment · centralized · secure
+        </div>
+    </div>
+</body>
+</html>

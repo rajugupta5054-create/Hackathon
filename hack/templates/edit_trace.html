@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge · Edit Traceability</title>
+    <!-- Font Awesome 6 for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .edit-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 550px;
+            overflow: hidden;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .edit-header {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            padding: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .edit-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .edit-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .edit-header h2 i {
+            font-size: 32px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .edit-header p {
+            font-size: 14px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-header p i {
+            font-size: 14px;
+        }
+
+        .edit-body {
+            padding: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .form-label i {
+            color: #2563eb;
+            font-size: 16px;
+            width: 20px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            background: white;
+        }
+
+        .form-control[readonly] {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #475569;
+            cursor: not-allowed;
+        }
+
+        /* File Upload Area */
+        .file-upload-area {
+            border: 2px dashed #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .file-upload-area:hover {
+            border-color: #2563eb;
+            background: #f1f5f9;
+        }
+
+        .file-upload-area i {
+            font-size: 32px;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-area p {
+            color: #1e293b;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .file-upload-area small {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .file-upload-area input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .selected-file {
+            margin-top: 12px;
+            padding: 10px;
+            background: #e0f2fe;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+        }
+
+        .selected-file.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .selected-file i {
+            font-size: 16px;
+        }
+
+        .remove-file {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #991b1b;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .remove-file:hover {
+            background: #fee2e2;
+        }
+
+        /* Info Badge */
+        .info-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #2563eb;
+        }
+
+        .info-badge i {
+            color: #2563eb;
+            font-size: 20px;
+        }
+
+        .info-badge span {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .info-badge strong {
+            color: #1e293b;
+        }
+
+        /* Current File Info */
+        .current-file {
+            background: #f0f9ff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #bae6fd;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .current-file i {
+            font-size: 24px;
+            color: #0284c7;
+        }
+
+        .current-file .file-info {
+            flex: 1;
+        }
+
+        .current-file .file-name {
+            font-weight: 600;
+            color: #0c4a6e;
+            font-size: 14px;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+
+        .current-file .file-meta {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .current-file .file-meta i {
+            font-size: 12px;
+            margin: 0 4px;
+        }
+
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #f8fafc;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-top: 20px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: #f1f5f9;
+        }
+
+        .back-link:hover {
+            color: #2563eb;
+            background: #e2e8f0;
+            transform: translateX(-4px);
+        }
+
+        .back-link i {
+            font-size: 14px;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 25px 0 20px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-info {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-left: 4px solid #0284c7;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #22c55e;
+        }
+
+        .alert-warning {
+            background: #fef9c3;
+            color: #854d0e;
+            border-left: 4px solid #eab308;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Character Counter */
+        .char-counter {
+            text-align: right;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        .char-counter.danger {
+            color: #ef4444;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .edit-body {
+                padding: 25px;
+            }
+            
+            .edit-header {
+                padding: 25px;
+            }
+            
+            .edit-header h2 {
+                font-size: 24px;
+            }
+            
+            .current-file {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 20px;
+            }
+            
+            .edit-card {
+                box-shadow: none;
+                border: 1px solid #e2e8f0;
+            }
+            
+            .btn, .back-link, .file-upload-area {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="edit-card">
+        <div class="edit-header">
+            <h2>
+                <i class="fas fa-pen-to-square"></i>
+                Edit Traceability
+            </h2>
+            <p>
+                <i class="fas fa-link"></i>
+                Record ID: #{{ record.id if record.id else 'N/A' }}
+            </p>
+        </div>
+
+        <div class="edit-body">
+            <!-- Success/Error Messages (Flash messages) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['success', 'warning', 'error'] else 'info' }}">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data" id="editForm">
+                <!-- Part Name -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-cube"></i>
+                        Part Name
+                    </label>
+                    <input type="text" 
+                           name="part_name" 
+                           class="form-control" 
+                           value="{{ record.part_name }}" 
+                           placeholder="Enter part name"
+                           maxlength="100"
+                           required>
+                    <div class="char-counter" id="partNameCounter">0/100</div>
+                </div>
+
+                <!-- Stage -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-diagram-project"></i>
+                        Stage
+                    </label>
+                    <select name="stage" class="form-control" required>
+                        <option value="">Select Stage</option>
+                        <option value="CAD" {% if record.stage == 'CAD' %}selected{% endif %}>CAD Design</option>
+                        <option value="BUILD" {% if record.stage == 'BUILD' %}selected{% endif %}>Manufacturing/Build</option>
+                        <option value="INSPECTION" {% if record.stage == 'INSPECTION' %}selected{% endif %}>Quality Inspection</option>
+                        <option value="DESIGN" {% if record.stage == 'DESIGN' %}selected{% endif %}>Design Review</option>
+                        <option value="TESTING" {% if record.stage == 'TESTING' %}selected{% endif %}>Testing</option>
+                    </select>
+                </div>
+
+                <!-- Updated By -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i>
+                        Updated By
+                    </label>
+                    <input type="text" 
+                           name="updated_by" 
+                           class="form-control" 
+                           value="{{ record.updated_by or record.performed_by }}"
+                           placeholder="Enter your name"
+                           maxlength="50"
+                           required>
+                </div>
+
+                <!-- Current File Info -->
+                {% if record.file_name %}
+                <div class="current-file">
+                    <i class="fas fa-file"></i>
+                    <div class="file-info">
+                        <div class="file-name" title="{{ record.file_name }}">
+                            {{ record.file_name|truncate(30) }}
+                        </div>
+                        <div class="file-meta">
+                            <i class="fas fa-clock"></i> {{ record.timestamp }}
+                        </div>
+                    </div>
+                    <a href="/download/{{ record.file_name }}" 
+                       class="btn-secondary" 
+                       style="padding: 8px 16px; text-decoration: none; font-size: 13px; width: auto; margin: 0; border: 1px solid #e2e8f0;"
+                       download>
+                        <i class="fas fa-download"></i>
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- File Upload Area -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        Change File (Optional)
+                    </label>
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload or drag and drop</p>
+                        <small>Supported: .stl, .step, .iges, .dwg, .obj, .gcode, .nc, .pdf, .jpg, .png (Max 100MB)</small>
+                        <input type="file" name="file" id="fileInput" accept=".stl,.step,.iges,.dwg,.obj,.gcode,.nc,.pdf,.jpg,.jpeg,.png">
+                    </div>
+                    <div class="selected-file" id="selectedFile">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="selectedFileName">No file selected</span>
+                        <button type="button" class="remove-file" id="removeFile" title="Remove file">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Timestamp (Read Only) -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-clock"></i>
+                        Last Updated
+                    </label>
+                    <input type="text" 
+                           class="form-control" 
+                           value="{{ record.timestamp }}" 
+                           readonly>
+                </div>
+
+                <!-- Info Badge -->
+                <div class="info-badge">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>
+                        <strong>Blockchain protected:</strong> Any changes will create a new hash in the digital thread
+                    </span>
+                </div>
+
+                <!-- Update Button -->
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fas fa-save"></i>
+                    Update Record
+                </button>
+
+                <!-- Back Link -->
+                <a href="/traceability/{{ record.part_name }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Traceability
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Character counters
+        const partNameInput = document.querySelector('input[name="part_name"]');
+        const partNameCounter = document.getElementById('partNameCounter');
+        
+        if (partNameInput && partNameCounter) {
+            partNameInput.addEventListener('input', function() {
+                const length = this.value.length;
+                partNameCounter.textContent = length + '/100';
+                
+                if (length > 90) {
+                    partNameCounter.className = 'char-counter warning';
+                } else if (length > 95) {
+                    partNameCounter.className = 'char-counter danger';
+                } else {
+                    partNameCounter.className = 'char-counter';
+                }
+            });
+            
+            // Trigger initial count
+            partNameInput.dispatchEvent(new Event('input'));
+        }
+
+        // File upload handling
+        const fileInput = document.getElementById('fileInput');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const selectedFile = document.getElementById('selectedFile');
+        const selectedFileName = document.getElementById('selectedFileName');
+        const removeFileBtn = document.getElementById('removeFile');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Handle file selection
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                
+                // Check file size (100MB limit)
+                if (file.size > 100 * 1024 * 1024) {
+                    showToast('File size exceeds 100MB limit!', 'error');
+                    this.value = '';
+                    selectedFile.classList.remove('show');
+                    return;
+                }
+                
+                // Check file extension
+                const ext = file.name.split('.').pop().toLowerCase();
+                const allowed = ['stl', 'step', 'iges', 'dwg', 'obj', 'gcode', 'nc', 'pdf', 'jpg', 'jpeg', 'png'];
+                
+                if (!allowed.includes(ext)) {
+                    showToast('File type not allowed!', 'error');
+                    this.value = '';
+                    selectedFile.classList.remove('show');
+                    return;
+                }
+                
+                // Show selected file name
+                selectedFileName.textContent = file.name.length > 30 ? file.name.substring(0, 27) + '...' : file.name;
+                selectedFile.classList.add('show');
+                
+                // Visual feedback
+                fileUploadArea.style.borderColor = '#10b981';
+                fileUploadArea.style.background = '#f0fdf4';
+                
+                // Mark form as dirty
+                formDirty = true;
+            } else {
+                selectedFile.classList.remove('show');
+                fileUploadArea.style.borderColor = '#e2e8f0';
+                fileUploadArea.style.background = '#f8fafc';
+            }
+        });
+
+        // Remove file button
+        if (removeFileBtn) {
+            removeFileBtn.addEventListener('click', function() {
+                fileInput.value = '';
+                selectedFile.classList.remove('show');
+                fileUploadArea.style.borderColor = '#e2e8f0';
+                fileUploadArea.style.background = '#f8fafc';
+                formDirty = true;
+            });
+        }
+
+        // Drag and drop handling
+        fileUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#2563eb';
+            this.style.background = '#eff6ff';
+        });
+
+        fileUploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#e2e8f0';
+            this.style.background = '#f8fafc';
+        });
+
+        fileUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#e2e8f0';
+            this.style.background = '#f8fafc';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                // Trigger change event
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
+            }
+        });
+
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type}`;
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.maxWidth = '300px';
+            toast.style.zIndex = '9999';
+            toast.style.animation = 'slideDown 0.3s ease';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideDown 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        // Form submission loading state
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            // Validate required fields
+            const partName = document.querySelector('input[name="part_name"]').value.trim();
+            const stage = document.querySelector('select[name="stage"]').value;
+            const updatedBy = document.querySelector('input[name="updated_by"]').value.trim();
+            
+            if (!partName || !stage || !updatedBy) {
+                e.preventDefault();
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            // Stop unsaved warning
+            formDirty = false;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        });
+
+        // Confirm before leaving if form is dirty
+        let formDirty = false;
+
+        // Track form changes
+        document.querySelectorAll('input, select').forEach(field => {
+            field.addEventListener('change', function() {
+                formDirty = true;
+            });
+        });
+        
+        document.querySelectorAll('input[type="text"]').forEach(field => {
+            field.addEventListener('input', function() {
+                formDirty = true;
+            });
+        });
+
+        fileInput.addEventListener('change', function() {
+            formDirty = true;
+        });
+
+        window.addEventListener('beforeunload', function(e) {
+            if (formDirty) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+            }
+        });
+
+        // Auto-save functionality (optional)
+        let autoSaveTimer;
+        function autoSave() {
+            if (formDirty) {
+                const formData = new FormData(document.getElementById('editForm'));
+                // You could implement auto-save via fetch API here
+                console.log('Auto-saving...', Object.fromEntries(formData));
+            }
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(autoSave, 30000);
+    </script>
+</body>
+</html>

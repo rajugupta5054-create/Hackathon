@@ -1,0 +1,30 @@
+INSPECTION REPORT
+=================
+
+Part Name: Gear Assembly
+Inspection Date: 2024-01-15
+Inspector: Inspector Demo
+Status: PASSED
+
+DIMENSIONAL INSPECTION:
+- Outer Diameter: 50.01mm (Tolerance: ±0.02mm) ✓ PASS
+- Inner Diameter: 20.00mm (Tolerance: ±0.02mm) ✓ PASS
+- Tooth Count: 24 teeth ✓ VERIFIED
+
+GEAR TOOTH INSPECTION:
+- Tooth Profile: Within specification ✓ PASS
+- Pitch: 2.0mm (Requirement: 2.0±0.01mm) ✓ PASS
+- Surface Finish: Ra 0.8μm ✓ PASS
+
+MATERIAL VERIFICATION:
+- Material: Steel AISI 4140 ✓ CONFIRMED
+- Hardness: 280 HB (Requirement: 270-300 HB) ✓ PASS
+
+FUNCTIONAL TESTING:
+- Rotation Test: Smooth operation ✓ PASS
+- Backlash: 0.05mm (Requirement: <0.1mm) ✓ PASS
+
+OVERALL RESULT: APPROVED FOR ASSEMBLY
+
+Inspector Signature: _________________
+Date: 2024-01-15

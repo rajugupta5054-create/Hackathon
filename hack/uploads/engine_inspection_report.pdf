@@ -1,0 +1,29 @@
+INSPECTION REPORT
+=================
+
+Part Name: Engine Block v1
+Inspection Date: 2024-01-15
+Inspector: Inspector Demo
+Status: PASSED
+
+DIMENSIONAL INSPECTION:
+- Length: 150.02mm (Tolerance: ±0.05mm) ✓ PASS
+- Width: 100.01mm (Tolerance: ±0.05mm) ✓ PASS
+- Height: 75.03mm (Tolerance: ±0.05mm) ✓ PASS
+
+SURFACE FINISH:
+- Roughness: Ra 1.2μm (Requirement: <2.0μm) ✓ PASS
+- Visual Inspection: No defects found ✓ PASS
+
+MATERIAL VERIFICATION:
+- Material: Aluminum 6061-T6 ✓ CONFIRMED
+- Hardness: 95 HB (Requirement: 90-100 HB) ✓ PASS
+
+FUNCTIONAL TESTING:
+- Pressure Test: 150 PSI (Requirement: >100 PSI) ✓ PASS
+- Leak Test: No leaks detected ✓ PASS
+
+OVERALL RESULT: APPROVED FOR PRODUCTION
+
+Inspector Signature: _________________
+Date: 2024-01-15

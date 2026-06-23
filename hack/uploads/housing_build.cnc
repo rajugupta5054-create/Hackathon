@@ -1,0 +1,19 @@
+; Housing Component CNC Build Program
+; Machine: CNC Mill 3-Axis
+; Material: Steel
+; Tool: 8mm Carbide End Mill
+
+N10 G90 G21 G17
+N20 G54
+N30 M6 T1
+N40 S2000 M3
+N50 G0 X0 Y0 Z100
+N60 G0 Z10
+N70 G1 Z-2 F150
+N80 G1 X100 Y0 F800
+N90 G1 X100 Y100
+N100 G1 X0 Y100
+N110 G1 X0 Y0
+N120 G0 Z100
+N130 M5
+N140 M2

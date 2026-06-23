@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload File</title>
+</head>
+<body>
+
+<h2>Upload File</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    <input type="file" name="file" required>
+    <button type="submit">Upload</button>
+</form>
+
+</body>
+<h2>Upload Document</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+    Part Name:
+    <input type="text" name="part_name"><br><br>
+
+    Role:
+
+    {% if session['role'] in ['Admin','SuperAdmin'] %}
+    <select name="role">
+        <option value="Operator">Operator</option>
+        <option value="Quality">Quality</option>
+        <option value="Manager">Manager</option>
+    </select>
+    {% else %}
+    <input type="text" name="role" value="{{ session['role'] }}" readonly>
+    {% endif %}
+
+    <br><br>
+
+    File:
+    <input type="file" name="file"><br><br>
+
+    <button type="submit">Upload</button>
+</form>
+
+</html>

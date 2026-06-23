@@ -1,97 +1,809 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Register - Secure AM Thread</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TraceForge - Create User</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-        .register-box {
-            background: white;
-            padding: 30px;
-            width: 350px;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
-        }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
 
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+    /* Professional Header */
+    .header {
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid #eef2f6;
+    }
 
-        input, select {
-            width: 100%;
-            padding: 8px;
-            margin: 8px 0;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-        }
+    .header-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 80px;
+    }
 
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #007bff;
-            border: none;
-            color: white;
-            font-weight: bold;
-            border-radius: 4px;
-            cursor: pointer;
-        }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-        button:hover {
-            background-color: #0056b3;
-        }
+    .logo-icon {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.15);
+    }
 
-        .login-link {
-            text-align: center;
-            margin-top: 10px;
-        }
+    .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
 
-        .login-link a {
-            text-decoration: none;
-            color: #007bff;
-        }
+    /* Navigation */
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    </style>
+    .nav-item {
+      padding: 8px 16px;
+      color: #64748b;
+      text-decoration: none;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.2s;
+      font-size: 15px;
+    }
+
+    .nav-item:hover {
+      background: #f1f5f9;
+      color: #2563eb;
+    }
+
+    .nav-item.active {
+      color: #2563eb;
+      background: #eef2ff;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notification-badge {
+      background: #f1f5f9;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .notification-badge:hover {
+      background: #e2e8f0;
+      color: #2563eb;
+    }
+
+    .notification-badge.has-notification::after {
+      content: '';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 12px 6px 6px;
+      background: #f8fafc;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .user-profile:hover {
+      background: #f1f5f9;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .user-info {
+      line-height: 1.4;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: #1e293b;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    /* Main Content */
+    .main-content {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .breadcrumb a {
+      color: #64748b;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .breadcrumb a:hover {
+      color: #2563eb;
+    }
+
+    .breadcrumb i {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Form Container */
+    .form-container {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+      border: 1px solid #eef2f6;
+      overflow: hidden;
+    }
+
+    .form-header {
+      background: linear-gradient(135deg, #f8fafc, #ffffff);
+      padding: 30px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .form-header h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .form-header h2 i {
+      color: #2563eb;
+      font-size: 32px;
+      background: #eef2ff;
+      padding: 10px;
+      border-radius: 16px;
+    }
+
+    .form-header p {
+      color: #64748b;
+      font-size: 15px;
+      margin-left: 54px;
+    }
+
+    .form-body {
+      padding: 40px;
+    }
+
+    /* Form Groups */
+    .form-group {
+      margin-bottom: 28px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-label i {
+      color: #2563eb;
+      margin-right: 8px;
+      font-size: 14px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      color: #94a3b8;
+      font-size: 18px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 16px 20px 16px 50px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.3s;
+      background: #ffffff;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-control:hover {
+      border-color: #94a3b8;
+    }
+
+    /* Password Field */
+    .password-wrapper {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .toggle-password:hover {
+      color: #2563eb;
+    }
+
+    /* Password Strength */
+    .password-strength {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .strength-bars {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .strength-bar {
+      height: 6px;
+      flex: 1;
+      background: #e2e8f0;
+      border-radius: 3px;
+      transition: all 0.3s;
+    }
+
+    .strength-bar.active:nth-child(1) { background: #ef4444; }
+    .strength-bar.active:nth-child(2) { background: #f59e0b; }
+    .strength-bar.active:nth-child(3) { background: #10b981; }
+    .strength-bar.active:nth-child(4) { background: #2563eb; }
+
+    .strength-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      min-width: 100px;
+    }
+
+    /* Role Selection Cards */
+    .role-label {
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .role-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .role-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .role-card:hover {
+      border-color: #2563eb;
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.1);
+    }
+
+    .role-card.selected {
+      background: linear-gradient(135deg, #eef2ff, #ffffff);
+      border-color: #2563eb;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.15);
+    }
+
+    .role-card.selected::before {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      color: #2563eb;
+      font-size: 14px;
+      background: #ffffff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .role-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .role-icon.admin { color: #2563eb; }
+    .role-icon.engineer { color: #7c3aed; }
+    .role-icon.operator { color: #ea580c; }
+    .role-icon.inspector { color: #16a34a; }
+
+    .role-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .role-desc {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* Form Actions */
+    .form-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 2px dashed #e2e8f0;
+    }
+
+    .btn {
+      padding: 16px 32px;
+      border-radius: 16px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #64748b;
+      border: 2px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+      border-color: #2563eb;
+      color: #2563eb;
+      background: #f8fafc;
+    }
+
+    /* Form Footer */
+    .form-footer {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .form-footer a {
+      color: #64748b;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    .form-footer a:hover {
+      color: #2563eb;
+    }
+
+    .form-footer i {
+      margin-right: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .form-body {
+        padding: 25px;
+      }
+
+      .role-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-actions {
+        flex-direction: column;
+      }
+
+      .form-header h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<div class="register-box">
-    <h2>Register</h2>
-
-    <form method="POST">
-        <label>Name</label>
-        <input type="text" name="name" required>
-
-        <label>Email</label>
-        <input type="email" name="email" required>
-
-        <label>Password</label>
-        <input type="password" name="password" required>
-
-        <label>Role</label>
-        <select name="role" required>
-            <option value="">Select Role</option>
-            <option value="Designer">Designer</option>
-            <option value="Engineer">Process Engineer</option>
-            <option value="Operator">Machine Operator</option>
-            <option value="QA">QA Inspector</option>
-            <option value="Admin">Admin</option>
-        </select>
-
-        <button type="submit">Register</button>
-    </form>
-
-    <div class="login-link">
-        Already have an account? <a href="/login">Login</a>
+  <header class="header">
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="logo-icon">TF</div>
+        <span class="logo-text">TraceForge</span>
+      </div>
+      
+      <nav class="nav-menu">
+        <a href="/Home" class="nav-item">Home</a>
+        <a href="/About" class="nav-item">About</a>
+        <a href="/Contact" class="nav-item">Contact</a>
+        <a href="/dashboard" class="nav-item active">Dashboard</a>
+      </nav>
+      
+      <div class="user-menu">
+        <div class="notification-badge has-notification">
+          <i class="fas fa-bell"></i>
+        </div>
+        
+        <div class="user-profile">
+          <div class="user-avatar">A</div>
+          <div class="user-info">
+            <div class="user-name">Admin User</div>
+            <div class="user-role">Administrator</div>
+          </div>
+          <i class="fas fa-chevron-down" style="color: #94a3b8; font-size: 12px;"></i>
+        </div>
+      </div>
     </div>
-</div>
+  </header>
 
+  <main class="main-content">
+    <!-- Breadcrumb Navigation -->
+    <div class="breadcrumb">
+      <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+      <i class="fas fa-chevron-right"></i>
+      <a href="/manage_users">User Management</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Create User</span>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+      <div class="form-header">
+        <h2>
+          <i class="fas fa-user-plus"></i>
+          Create New User
+        </h2>
+        <p>Fill in the details below to add a new user to the system</p>
+      </div>
+
+      <div class="form-body">
+        <form method="POST" id="createUserForm">
+          <!-- Name Field -->
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-user"></i>
+              FULL NAME
+            </label>
+            <div class="input-wrapper">
+              <i class="fas fa-user input-icon"></i>
+              <input type="text" class="form-control" name="name" placeholder="Enter full name" required>
+            </div>
+          </div>
+
+          <!-- Email Field -->
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-envelope"></i>
+              EMAIL ADDRESS
+            </label>
+            <div class="input-wrapper">
+              <i class="fas fa-envelope input-icon"></i>
+              <input type="email" class="form-control" name="email" placeholder="user@example.com" required>
+            </div>
+          </div>
+
+          <!-- Password Field with Strength Meter -->
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-lock"></i>
+              PASSWORD
+            </label>
+            <div class="password-wrapper">
+              <div class="input-wrapper">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" class="form-control" name="password" id="password" placeholder="Enter password" required>
+                <button type="button" class="toggle-password" onclick="togglePassword()">
+                  <i class="far fa-eye" id="toggleIcon"></i>
+                </button>
+              </div>
+            </div>
+            <div class="password-strength" id="passwordStrength">
+              <div class="strength-bars">
+                <div class="strength-bar" id="bar1"></div>
+                <div class="strength-bar" id="bar2"></div>
+                <div class="strength-bar" id="bar3"></div>
+                <div class="strength-bar" id="bar4"></div>
+              </div>
+              <span class="strength-text" id="strengthText">Enter password</span>
+            </div>
+          </div>
+
+          <!-- Role Selection - Cards Style -->
+          <div class="form-group">
+            <label class="form-label role-label">
+              <i class="fas fa-badge-check"></i>
+              SELECT ROLE
+            </label>
+            <div class="role-cards">
+              <!-- Admin Card -->
+              <div class="role-card" onclick="selectRole('Admin')" id="roleAdmin">
+                <div class="role-icon admin">
+                  <i class="fas fa-crown"></i>
+                </div>
+                <div class="role-name">Admin</div>
+                <div class="role-desc">Full system access</div>
+              </div>
+
+              <!-- Engineer Card -->
+              <div class="role-card" onclick="selectRole('Engineer')" id="roleEngineer">
+                <div class="role-icon engineer">
+                  <i class="fas fa-gear"></i>
+                </div>
+                <div class="role-name">Engineer</div>
+                <div class="role-desc">CAD & technical</div>
+              </div>
+
+              <!-- Operator Card -->
+              <div class="role-card" onclick="selectRole('Operator')" id="roleOperator">
+                <div class="role-icon operator">
+                  <i class="fas fa-industry"></i>
+                </div>
+                <div class="role-name">Operator</div>
+                <div class="role-desc">Build & production</div>
+              </div>
+
+              <!-- Inspector Card -->
+              <div class="role-card" onclick="selectRole('Inspector')" id="roleInspector">
+                <div class="role-icon inspector">
+                  <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="role-name">Inspector</div>
+                <div class="role-desc">Quality control</div>
+              </div>
+            </div>
+            
+            <!-- Hidden select for form submission -->
+            <select name="role" id="roleSelect" style="display: none;">
+              <option value="Admin">Admin</option>
+              <option value="Engineer">Engineer</option>
+              <option value="Operator">Operator</option>
+              <option value="Inspector">Inspector</option>
+            </select>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="window.location.href='/manage_users'">
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-user-plus"></i>
+              Create User
+            </button>
+          </div>
+
+          <!-- Form Footer -->
+          <div class="form-footer">
+            <a href="/manage_users">
+              <i class="fas fa-arrow-left"></i>
+              Back to User Management
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Toggle password visibility
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      const toggleIcon = document.getElementById('toggleIcon');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.className = 'far fa-eye-slash';
+      } else {
+        passwordInput.type = 'password';
+        toggleIcon.className = 'far fa-eye';
+      }
+    }
+
+    // Password strength checker
+    document.getElementById('password').addEventListener('input', function(e) {
+      const password = e.target.value;
+      const strength = checkPasswordStrength(password);
+      updateStrengthUI(strength);
+    });
+
+    function checkPasswordStrength(password) {
+      let score = 0;
+      
+      if (password.length > 0) score = 1;
+      if (password.length >= 8) score = 2;
+      if (password.match(/[a-z]/) && password.match(/[A-Z]/)) score = 3;
+      if (password.match(/[0-9]/) && password.match(/[^a-zA-Z0-9]/)) score = 4;
+      
+      return score;
+    }
+
+    function updateStrengthUI(score) {
+      const bars = document.querySelectorAll('.strength-bar');
+      const strengthText = document.getElementById('strengthText');
+      
+      bars.forEach(bar => bar.classList.remove('active'));
+      
+      for (let i = 0; i < score; i++) {
+        bars[i].classList.add('active');
+      }
+      
+      const texts = ['Weak', 'Fair', 'Good', 'Strong'];
+      const colors = ['#ef4444', '#f59e0b', '#10b981', '#2563eb'];
+      
+      if (score > 0) {
+        strengthText.textContent = texts[score - 1];
+        strengthText.style.color = colors[score - 1];
+      } else {
+        strengthText.textContent = 'Enter password';
+        strengthText.style.color = '#64748b';
+      }
+    }
+
+    // Role selection
+    function selectRole(role) {
+      // Remove selected class from all cards
+      document.querySelectorAll('.role-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+      
+      // Add selected class to clicked card
+      document.getElementById(`role${role}`).classList.add('selected');
+      
+      // Update hidden select
+      document.getElementById('roleSelect').value = role;
+    }
+
+    // Set default role (Admin)
+    window.onload = function() {
+      selectRole('Admin');
+    };
+
+    // Form submission
+    document.getElementById('createUserForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Get form data
+      const formData = {
+        name: document.querySelector('input[name="name"]').value,
+        email: document.querySelector('input[name="email"]').value,
+        password: document.querySelector('input[name="password"]').value,
+        role: document.getElementById('roleSelect').value
+      };
+      
+      // Here you would send the data to your backend
+      console.log('Creating user:', formData);
+      
+      // Show success message (you can customize this)
+      alert('User created successfully!');
+      
+      // Redirect to manage users page
+      window.location.href = '/manage_users';
+    });
+  </script>
 </body>
 </html>

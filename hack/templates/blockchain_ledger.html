@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge - Blockchain Ledger System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #10b981;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            color: #10b981;
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: #10b981;
+            background: #0f172a;
+        }
+
+        .nav-link.active {
+            color: #10b981;
+            background: #0f172a;
+            border-bottom: 2px solid #10b981;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            background: #10b981;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 40px 30px;
+            border-bottom: 2px solid #10b981;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header h1 i {
+            font-size: 40px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: #1e293b;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-valid {
+            background: #10b981;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-invalid {
+            background: #ef4444;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 30px;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            border-color: #10b981;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+        }
+
+        .card-icon {
+            font-size: 32px;
+            color: #10b981;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .card-stats {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        /* Blockchain View */
+        .block-chain {
+            position: relative;
+        }
+
+        .block-card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .block-card:hover {
+            border-color: #10b981;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .block-card.genesis {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #1e293b, #1a473a);
+        }
+
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #334155;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .block-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .block-type {
+            background: #10b981;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .block-type.genesis { background: #8b5cf6; }
+        .block-type.cad { background: #3b82f6; }
+        .block-type.build { background: #f59e0b; }
+        .block-type.inspection { background: #ef4444; }
+        .block-type.sensor { background: #ec4899; }
+
+        .block-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #e2e8f0;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .hash-display {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #10b981;
+            margin-bottom: 15px;
+        }
+
+        .hash-display:last-child {
+            margin-bottom: 0;
+        }
+
+        .hash-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hash-value {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #10b981;
+            word-break: break-all;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hash-value:hover {
+            background: #2d3a4f;
+            color: #34d399;
+        }
+
+        .chain-link {
+            text-align: center;
+            margin: -15px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chain-link i {
+            font-size: 24px;
+            color: #10b981;
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 50%;
+            border: 2px solid #334155;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .form-title {
+            font-size: 20px;
+            color: #10b981;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: #64748b;
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .tab-btn.active {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #1e293b;
+            border-radius: 16px;
+            border: 2px dashed #334155;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            margin-bottom: 10px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            min-width: 300px;
+        }
+
+        .toast.success {
+            background: #10b981;
+        }
+
+        .toast.error {
+            background: #ef4444;
+        }
+
+        .toast.info {
+            background: #3b82f6;
+        }
+
+        .toast.warning {
+            background: #f59e0b;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: #1e293b;
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .modal-close:hover {
+            color: #ef4444;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .status-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .nav-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .nav-links {
+                justify-content: center;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .block-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .toast {
+                min-width: auto;
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="nav-bar">
+        <a href="#" class="nav-logo" onclick="showTab('dashboard')">
+            <i class="fas fa-link"></i>
+            TraceForge
+        </a>
+        <div class="nav-links">
+            <a href="#" class="nav-link active" onclick="showTab('dashboard')">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link" onclick="showTab('blockchain')">
+                <i class="fas fa-link"></i> Blockchain
+            </a>
+            <a href="#" class="nav-link" onclick="showTab('cad')">
+                <i class="fas fa-cube"></i> CAD
+            </a>
+            <a href="#" class="nav-link" onclick="showTab('build')">
+                <i class="fas fa-industry"></i> Build
+            </a>
+            <a href="#" class="nav-link" onclick="showTab('inspection')">
+                <i class="fas fa-clipboard-check"></i> Inspection
+            </a>
+            <a href="#" class="nav-link" onclick="showTab('sensors')">
+                <i class="fas fa-microchip"></i> Sensors
+            </a>
+        </div>
+        <div class="user-info">
+            <span class="user-badge">
+                <i class="fas fa-user-circle"></i>
+                Admin
+            </span>
+            <a href="#" class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>
+            <i class="fas fa-link"></i>
+            Blockchain Ledger System
+        </h1>
+        <p>Immutable traceability for additive manufacturing • Real-time validation • Smart contract integration</p>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-item">
+            <i class="fas fa-cubes" style="color: #10b981; font-size: 20px;"></i>
+            <span style="color: #94a3b8;">Total Blocks:</span>
+            <strong style="color: #10b981; font-size: 20px;" id="totalBlocks">0</strong>
+        </div>
+        
+        <div class="status-item" id="statusDisplay">
+            <span class="status-valid">
+                <i class="fas fa-check-circle"></i>
+                Blockchain Valid & Immutable
+            </span>
+        </div>
+        
+        <button onclick="validateBlockchain(this)" class="btn btn-primary" id="validateBtn">
+            <i class="fas fa-shield-alt"></i>
+            <span>Validate Chain</span>
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">
+                <i class="fas fa-home"></i> Dashboard
+            </button>
+            <button class="tab-btn" onclick="switchTab('blockchain')">
+                <i class="fas fa-link"></i> Blockchain View
+            </button>
+            <button class="tab-btn" onclick="switchTab('cad')">
+                <i class="fas fa-cube"></i> Register CAD
+            </button>
+            <button class="tab-btn" onclick="switchTab('build')">
+                <i class="fas fa-industry"></i> Record Build
+            </button>
+            <button class="tab-btn" onclick="switchTab('inspection')">
+                <i class="fas fa-clipboard-check"></i> Inspection
+            </button>
+            <button class="tab-btn" onclick="switchTab('sensors')">
+                <i class="fas fa-microchip"></i> IoT Sensors
+            </button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="dashboard-cards">
+                <div class="card" onclick="switchTab('cad')">
+                    <div class="card-icon">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <h3>CAD Registration</h3>
+                    <p>Register new part designs with cryptographic hashes</p>
+                    <div class="card-stats">
+                        <span><i class="fas fa-file"></i> 12 Designs</span>
+                        <span><i class="fas fa-clock"></i> Latest: 2h ago</span>
+                    </div>
+                </div>
+
+                <div class="card" onclick="switchTab('build')">
+                    <div class="card-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <h3>Manufacturing Records</h3>
+                    <p>Record build parameters and machine data</p>
+                    <div class="card-stats">
+                        <span><i class="fas fa-cog"></i> 8 Builds</span>
+                        <span><i class="fas fa-check-circle"></i> 6 Active</span>
+                    </div>
+                </div>
+
+                <div class="card" onclick="switchTab('inspection')">
+                    <div class="card-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h3>Quality Inspection</h3>
+                    <p>Approve parts and record inspection results</p>
+                    <div class="card-stats">
+                        <span><i class="fas fa-check"></i> 5 Approved</span>
+                        <span><i class="fas fa-times"></i> 1 Pending</span>
+                    </div>
+                </div>
+
+                <div class="card" onclick="switchTab('sensors')">
+                    <div class="card-icon">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3>IoT Sensor Data</h3>
+                    <p>Real-time sensor readings with blockchain hashes</p>
+                    <div class="card-stats">
+                        <span><i class="fas fa-thermometer-half"></i> 1500°C</span>
+                        <span><i class="fas fa-chart-line"></i> 156 readings</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <h2 class="form-title">
+                    <i class="fas fa-chart-bar"></i>
+                    System Overview
+                </h2>
+                <div class="form-row">
+                    <div class="detail-item">
+                        <div class="detail-label">Total Transactions</div>
+                        <div class="detail-value" id="totalTransactions">156</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Active Machines</div>
+                        <div class="detail-value" id="activeMachines">3</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Parts in Production</div>
+                        <div class="detail-value" id="partsInProduction">8</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Last Block</div>
+                        <div class="detail-value" id="lastBlock">2 minutes ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blockchain Tab -->
+        <div id="blockchain-tab" class="tab-content">
+            <div class="block-chain" id="blockchainContainer">
+                <!-- Blockchain blocks will be inserted here dynamically -->
+                <div class="empty-state">
+                    <i class="fas fa-cubes"></i>
+                    <h3>No Blocks Found</h3>
+                    <p>The blockchain is currently empty. Start by creating your first transaction.</p>
+                    <button class="btn btn-primary" onclick="addGenesisBlock()">
+                        <i class="fas fa-plus"></i> Create Genesis Block
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAD Registration Tab -->
+        <div id="cad-tab" class="tab-content">
+            <div class="form-container">
+                <h2 class="form-title">
+                    <i class="fas fa-cube"></i>
+                    Register New CAD Design
+                </h2>
+                <form id="cadForm" onsubmit="registerCAD(event)">
+                    <div class="form-group">
+                        <label class="form-label">Part ID</label>
+                        <input type="text" class="form-input" id="partId" placeholder="e.g., GEAR-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CAD File</label>
+                        <input type="file" class="form-input" id="cadFile" accept=".stl,.step,.iges" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CAD Hash (Generated)</label>
+                        <input type="text" class="form-input" id="cadHash" readonly placeholder="Hash will be generated">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input" id="description" placeholder="Enter part description"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i>
+                        Register Design
+                    </button>
+                </form>
+            </div>
+
+            <div class="form-container">
+                <h2 class="form-title">
+                    <i class="fas fa-history"></i>
+                    Recent CAD Registrations
+                </h2>
+                <div id="cadHistory"></div>
+            </div>
+        </div>
+
+        <!-- Build Recording Tab -->
+        <div id="build-tab" class="tab-content">
+            <div class="form-container">
+                <h2 class="form-title">
+                    <i class="fas fa-industry"></i>
+                    Record Manufacturing Process
+                </h2>
+                <form id="buildForm" onsubmit="recordBuild(event)">
+                    <div class="form-group">
+                        <label class="form-label">Part ID</label>
+                        <input type="text" class="form-input" id="buildPartId" placeholder="e.g., GEAR-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Machine ID</label>
+                        <input type="text" class="form-input" id="machineId" placeholder="e.g., Printer-07" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Process Parameters</label>
+                        <textarea class="form-input" id="processParams" placeholder="Enter process parameters (JSON format)"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Temperature (°C)</label>
+                            <input type="number" class="form-input" id="temperature" placeholder="1500">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Print Speed (mm/s)</label>
+                            <input type="number" class="form-input" id="printSpeed" placeholder="50">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Record Manufacturing
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Inspection Tab -->
+        <div id="inspection-tab" class="tab-content">
+            <div class="form-container">
+                <h2 class="form-title">
+                    <i class="fas fa-clipboard-check"></i>
+                    Approve Manufactured Part
+                </h2>
+                <form id="inspectionForm" onsubmit="approvePart(event)">
+                    <div class="form-group">
+                        <label class="form-label">Part ID</label>
+                        <input type="text" class="form-input" id="inspectPartId" placeholder="e.g., GEAR-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Inspection Results</label>
+                        <textarea class="form-input" id="inspectionResults" placeholder="Enter inspection results"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="approveCheckbox"> Approve Part
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check-circle"></i>
+                        Submit Inspection
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sensors Tab -->
+        <div id="sensors-tab" class="tab-content">
+            <div class="form-container">
+                <h2 class="form-title">
+                    <i class="fas fa-microchip"></i>
+                    IoT Sensor Data Logging
+                </h2>
+                <div class="sensor-reading" style="background: #0f172a; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="color: #10b981; margin-bottom: 15px;">Live Sensor Reading</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Temperature</label>
+                            <input type="number" class="form-input" id="sensorTemp" value="1500" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Oxygen Level</label>
+                            <input type="number" class="form-input" id="sensorOxygen" value="0.02" step="0.001">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Machine ID</label>
+                            <input type="text" class="form-input" id="sensorMachine" value="Printer-07">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Part ID</label>
+                            <input type="text" class="form-input" id="sensorPart" placeholder="Optional">
+                        </div>
+                    </div>
+                    <button onclick="recordSensorData()" class="btn btn-primary">
+                        <i class="fas fa-database"></i>
+                        Record Sensor Reading
+                    </button>
+                </div>
+
+                <div class="hash-display">
+                    <div class="hash-label">
+                        <i class="fas fa-hashtag"></i>
+                        Last Sensor Block Hash
+                    </div>
+                    <div class="hash-value" id="lastSensorHash" onclick="copyToClipboard(this.innerText)">
+                        Click "Record" to generate hash
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button onclick="exportLedger()" class="btn btn-secondary" id="exportBtn">
+                <i class="fas fa-download"></i>
+                Export Ledger
+            </button>
+            <button onclick="validateAll()" class="btn btn-info">
+                <i class="fas fa-check-double"></i>
+                Validate All Records
+            </button>
+            <button onclick="resetDemo()" class="btn btn-warning">
+                <i class="fas fa-redo"></i>
+                Reset Demo Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Block Details</h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Blockchain data structure
+        let blockchain = [];
+        let nextBlockNumber = 0;
+
+        // Initialize demo data
+        function initializeDemo() {
+            // Add genesis block if blockchain is empty
+            if (blockchain.length === 0) {
+                addGenesisBlock();
+            }
+            updateUI();
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            }).catch(() => {
+                showToast('Failed to copy', 'error');
+            });
+        }
+
+        // Calculate hash (simplified for demo)
+        function calculateHash(block) {
+            const blockString = JSON.stringify({
+                number: block.block_number,
+                timestamp: block.timestamp,
+                data: block.data,
+                previous_hash: block.previous_hash,
+                nonce: block.nonce
+            });
+            
+            // Simple hash simulation (in reality, use SHA-256)
+            let hash = 0;
+            for (let i = 0; i < blockString.length; i++) {
+                const char = blockString.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            
+            // Convert to hex string
+            const hexHash = Math.abs(hash).toString(16).padStart(64, '0');
+            return hexHash.substring(0, 64);
+        }
+
+        // Add genesis block
+        function addGenesisBlock() {
+            const genesisBlock = {
+                block_number: nextBlockNumber++,
+                timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                transaction_type: 'GENESIS',
+                data: 'Genesis Block - TraceForge Blockchain Initialized',
+                previous_hash: '0'.repeat(64),
+                nonce: 0
+            };
+            
+            genesisBlock.hash = calculateHash(genesisBlock);
+            blockchain.push(genesisBlock);
+            
+            updateUI();
+            showToast('Genesis block created successfully!', 'success');
+        }
+
+        // Add new block
+        function addBlock(transactionType, data) {
+            if (blockchain.length === 0) {
+                addGenesisBlock();
+            }
+
+            const previousBlock = blockchain[blockchain.length - 1];
+            
+            const newBlock = {
+                block_number: nextBlockNumber++,
+                timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                transaction_type: transactionType,
+                data: data,
+                previous_hash: previousBlock.hash,
+                nonce: Math.floor(Math.random() * 10000) // Simple nonce for demo
+            };
+            
+            // Simple proof of work simulation
+            let hash = calculateHash(newBlock);
+            while (!hash.startsWith('000')) { // Simple difficulty
+                newBlock.nonce++;
+                hash = calculateHash(newBlock);
+            }
+            
+            newBlock.hash = hash;
+            blockchain.push(newBlock);
+            
+            updateUI();
+            showToast(`New ${transactionType} block added!`, 'success');
+            
+            return newBlock;
+        }
+
+        // Validate blockchain
+        function validateBlockchain() {
+            if (blockchain.length === 0) {
+                showToast('Blockchain is empty', 'warning');
+                return false;
+            }
+
+            for (let i = 1; i < blockchain.length; i++) {
+                const currentBlock = blockchain[i];
+                const previousBlock = blockchain[i - 1];
+                
+                // Verify previous hash link
+                if (currentBlock.previous_hash !== previousBlock.hash) {
+                    showToast('Blockchain compromised! Invalid hash link.', 'error');
+                    document.getElementById('statusDisplay').innerHTML = `
+                        <span class="status-invalid">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Blockchain Compromised!
+                        </span>
+                    `;
+                    return false;
+                }
+                
+                // Verify block hash
+                const calculatedHash = calculateHash(currentBlock);
+                if (calculatedHash !== currentBlock.hash) {
+                    showToast('Blockchain compromised! Invalid block hash.', 'error');
+                    document.getElementById('statusDisplay').innerHTML = `
+                        <span class="status-invalid">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Blockchain Compromised!
+                        </span>
+                    `;
+                    return false;
+                }
+            }
+            
+            showToast('Blockchain is valid and immutable!', 'success');
+            document.getElementById('statusDisplay').innerHTML = `
+                <span class="status-valid">
+                    <i class="fas fa-check-circle"></i>
+                    Blockchain Valid & Immutable
+                </span>
+            `;
+            return true;
+        }
+
+        // Update UI
+        function updateUI() {
+            // Update total blocks
+            document.getElementById('totalBlocks').textContent = blockchain.length;
+            
+            // Update blockchain view
+            const container = document.getElementById('blockchainContainer');
+            
+            if (blockchain.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-cubes"></i>
+                        <h3>No Blocks Found</h3>
+                        <p>The blockchain is currently empty. Start by creating your first transaction.</p>
+                        <button class="btn btn-primary" onclick="addGenesisBlock()">
+                            <i class="fas fa-plus"></i> Create Genesis Block
+                        </button>
+                    </div>
+                `;
+            } else {
+                let html = '';
+                blockchain.forEach((block, index) => {
+                    html += `
+                        <div class="block-card ${block.transaction_type === 'GENESIS' ? 'genesis' : ''}">
+                            <div class="block-header">
+                                <div class="block-number">
+                                    <i class="fas fa-cube"></i>
+                                    Block #${block.block_number}
+                                </div>
+                                <div class="block-type ${block.transaction_type ? block.transaction_type.toLowerCase() : ''}">
+                                    ${block.transaction_type}
+                                </div>
+                            </div>
+                            
+                            <div class="block-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">
+                                        <i class="far fa-clock"></i> Timestamp
+                                    </div>
+                                    <div class="detail-value">${block.timestamp}</div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">
+                                        <i class="fas fa-random"></i> Nonce
+                                    </div>
+                                    <div class="detail-value">${block.nonce}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item" style="margin-bottom: 15px;">
+                                <div class="detail-label">
+                                    <i class="fas fa-file-alt"></i> Transaction Data
+                                </div>
+                                <div class="detail-value">${block.data}</div>
+                            </div>
+                            
+                            <div class="hash-display">
+                                <div class="hash-label">
+                                    <i class="fas fa-hashtag"></i> Block Hash
+                                    <span style="margin-left: auto; font-size: 11px; color: #64748b;">(click to copy)</span>
+                                </div>
+                                <div class="hash-value" onclick="copyToClipboard('${block.hash}')" title="Click to copy hash">
+                                    ${block.hash}
+                                </div>
+                            </div>
+                            
+                            <div class="hash-display">
+                                <div class="hash-label">
+                                    <i class="fas fa-link"></i> Previous Hash
+                                    <span style="margin-left: auto; font-size: 11px; color: #64748b;">(click to copy)</span>
+                                </div>
+                                <div class="hash-value" onclick="copyToClipboard('${block.previous_hash}')" title="Click to copy hash">
+                                    ${block.previous_hash}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${index < blockchain.length - 1 ? `
+                            <div class="chain-link">
+                                <i class="fas fa-link"></i>
+                            </div>
+                        ` : ''}
+                    `;
+                });
+                container.innerHTML = html;
+            }
+            
+            // Update stats
+            document.getElementById('totalTransactions').textContent = blockchain.length;
+            if (blockchain.length > 0) {
+                const lastBlock = blockchain[blockchain.length - 1];
+                const lastTime = new Date(lastBlock.timestamp);
+                const now = new Date();
+                const diffMinutes = Math.floor((now - lastTime) / 60000);
+                document.getElementById('lastBlock').textContent = 
+                    diffMinutes < 1 ? 'Just now' : 
+                    diffMinutes === 1 ? '1 minute ago' : 
+                    `${diffMinutes} minutes ago`;
+            }
+        }
+
+        // Register CAD
+        function registerCAD(event) {
+            event.preventDefault();
+            
+            const partId = document.getElementById('partId').value;
+            const cadFile = document.getElementById('cadFile').files[0];
+            const description = document.getElementById('description').value;
+            
+            if (!cadFile) {
+                showToast('Please select a CAD file', 'error');
+                return;
+            }
+            
+            // Simulate hash generation
+            const simulatedHash = Array.from({length: 64}, () => 
+                Math.floor(Math.random() * 16).toString(16)).join('');
+            
+            document.getElementById('cadHash').value = simulatedHash;
+            
+            const data = `CAD Registration - Part: ${partId}, File: ${cadFile.name}, Hash: ${simulatedHash.substring(0, 16)}...`;
+            addBlock('CAD', data);
+            
+            // Update CAD history
+            const cadHistory = document.getElementById('cadHistory');
+            const historyItem = document.createElement('div');
+            historyItem.className = 'detail-item';
+            historyItem.style.marginBottom = '10px';
+            historyItem.innerHTML = `
+                <div class="detail-label">${new Date().toLocaleString()}</div>
+                <div class="detail-value">Part: ${partId} | Hash: ${simulatedHash.substring(0, 16)}...</div>
+            `;
+            cadHistory.prepend(historyItem);
+            
+            event.target.reset();
+            document.getElementById('cadHash').value = '';
+        }
+
+        // Record build
+        function recordBuild(event) {
+            event.preventDefault();
+            
+            const partId = document.getElementById('buildPartId').value;
+            const machineId = document.getElementById('machineId').value;
+            const temperature = document.getElementById('temperature').value;
+            const speed = document.getElementById('printSpeed').value;
+            
+            const data = `Build Record - Part: ${partId}, Machine: ${machineId}, Temp: ${temperature}°C, Speed: ${speed}mm/s`;
+            addBlock('BUILD', data);
+            
+            showToast('Manufacturing record added to blockchain!', 'success');
+            event.target.reset();
+        }
+
+        // Approve part
+        function approvePart(event) {
+            event.preventDefault();
+            
+            const partId = document.getElementById('inspectPartId').value;
+            const results = document.getElementById('inspectionResults').value;
+            const approved = document.getElementById('approveCheckbox').checked;
+            
+            const status = approved ? 'APPROVED' : 'REJECTED';
+            const data = `Inspection - Part: ${partId}, Status: ${status}, Results: ${results}`;
+            addBlock('INSPECTION', data);
+            
+            showToast(`Part ${status}!`, approved ? 'success' : 'warning');
+            event.target.reset();
+        }
+
+        // Record sensor data
+        function recordSensorData() {
+            const temperature = document.getElementById('sensorTemp').value;
+            const oxygen = document.getElementById('sensorOxygen').value;
+            const machineId = document.getElementById('sensorMachine').value;
+            const partId = document.getElementById('sensorPart').value;
+            
+            // Generate sensor hash
+            const sensorString = `${temperature}-${oxygen}-${machineId}-${partId}-${Date.now()}`;
+            const sensorHash = Array.from({length: 64}, () => 
+                Math.floor(Math.random() * 16).toString(16)).join('');
+            
+            document.getElementById('lastSensorHash').innerText = sensorHash;
+            document.getElementById('lastSensorHash').setAttribute('onclick', `copyToClipboard('${sensorHash}')`);
+            
+            const data = `Sensor Data - Machine: ${machineId}${partId ? ', Part: ' + partId : ''}, Temp: ${temperature}°C, O2: ${oxygen}%`;
+            addBlock('SENSOR', data);
+        }
+
+        // Export ledger
+        function exportLedger() {
+            const dataStr = JSON.stringify(blockchain, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `traceforge_blockchain_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showToast('Ledger exported successfully!', 'success');
+        }
+
+        // Validate all records
+        function validateAll() {
+            validateBlockchain();
+        }
+
+        // Reset demo data
+        function resetDemo() {
+            if (confirm('This will reset all blockchain data. Continue?')) {
+                blockchain = [];
+                nextBlockNumber = 0;
+                addGenesisBlock();
+                
+                // Clear forms
+                document.querySelectorAll('form').forEach(form => form.reset());
+                document.getElementById('cadHistory').innerHTML = '';
+                document.getElementById('lastSensorHash').innerHTML = 'Click "Record" to generate hash';
+                
+                showToast('Demo data reset successfully!', 'success');
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.tab-btn').classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+        }
+
+        // Show tab from nav
+        function showTab(tabName) {
+            // Find and click the corresponding tab button
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            for (let btn of tabBtns) {
+                if (btn.textContent.toLowerCase().includes(tabName) || 
+                    (tabName === 'dashboard' && btn.textContent.includes('Dashboard')) ||
+                    (tabName === 'blockchain' && btn.textContent.includes('Blockchain')) ||
+                    (tabName === 'cad' && btn.textContent.includes('CAD')) ||
+                    (tabName === 'build' && btn.textContent.includes('Build')) ||
+                    (tabName === 'inspection' && btn.textContent.includes('Inspection')) ||
+                    (tabName === 'sensors' && btn.textContent.includes('Sensors'))) {
+                    btn.click();
+                    break;
+                }
+            }
+        }
+
+        // Modal functions
+        function openModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('Logged out successfully!', 'info');
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initializeDemo();
+            
+            // File input change handler for CAD hash
+            document.getElementById('cadFile').addEventListener('change', function(e) {
+                if (e.target.files[0]) {
+                    // Simulate hash generation
+                    const hash = Array.from({length: 64}, () => 
+                        Math.floor(Math.random() * 16).toString(16)).join('');
+                    document.getElementById('cadHash').value = hash;
+                }
+            });
+        };
+
+        // Auto-refresh validation every 30 seconds
+        setInterval(() => {
+            validateBlockchain();
+        }, 30000);
+    </script>
+</body>
+</html>

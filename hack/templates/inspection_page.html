@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge - INSPECTION Module</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Professional Header */
+        .header {
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .header-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.15);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 8px 16px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+
+        .nav-item.active {
+            color: #2563eb;
+            background: #eef2ff;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-badge {
+            background: #f1f5f9;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .notification-badge:hover {
+            background: #e2e8f0;
+            color: #2563eb;
+        }
+
+        .notification-badge.has-notification::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px 6px 6px;
+            background: #f8fafc;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-profile:hover {
+            background: #f1f5f9;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-info {
+            line-height: 1.4;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #64748b;
+        }
+                /* Logout Dropdown */
+    .logout-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      min-width: 240px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s ease;
+      z-index: 1001;
+      border: 1px solid #eef2f6;
+    }
+
+    .logout-dropdown.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .logout-dropdown::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: 25px;
+      width: 12px;
+      height: 12px;
+      background: white;
+      transform: rotate(45deg);
+      border-left: 1px solid #eef2f6;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .dropdown-user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dropdown-user-name {
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 14px;
+    }
+
+    .dropdown-user-email {
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: #eef2f6;
+      margin: 4px 0;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      background: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .dropdown-item:hover {
+      background: #f8fafc;
+    }
+
+    .dropdown-item i {
+      width: 18px;
+      color: #64748b;
+    }
+
+    .dropdown-item.logout-btn {
+      color: #ef4444;
+    }
+
+    .dropdown-item.logout-btn i {
+      color: #ef4444;
+    }
+
+    .dropdown-item.logout-btn:hover {
+      background: #fef2f2;
+    }
+
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 30px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            color: #2563eb;
+        }
+
+        .breadcrumb i {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header h1 i {
+            color: #10b981;
+            font-size: 32px;
+            background: #d1fae5;
+            padding: 10px;
+            border-radius: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #10b981;
+            color: #10b981;
+            background: #f8fafc;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            background: #d1fae5;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #10b981;
+            font-size: 24px;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .table-header {
+            padding: 24px 30px;
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-header h2 i {
+            color: #10b981;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-box i {
+            color: #94a3b8;
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 20px 30px;
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eef2f6;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* File Info */
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: #d1fae5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #10b981;
+            font-size: 20px;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .file-meta {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-btn.view {
+            background: #d1fae5;
+            color: #10b981;
+        }
+
+        .action-btn.view:hover {
+            background: #10b981;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.download {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .action-btn.download:hover {
+            background: #475569;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* User Badge */
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .user-badge i {
+            color: #10b981;
+            font-size: 12px;
+        }
+
+        /* Date Badge */
+        .date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .date-badge i {
+            color: #10b981;
+            font-size: 12px;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.passed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.in-progress {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 16px;
+            color: #10b981;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            padding: 24px 30px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-radius: 24px 24px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .form-label i {
+            color: #10b981;
+            margin-right: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .file-upload {
+            border: 2px dashed #e2e8f0;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .file-upload i {
+            font-size: 32px;
+            color: #10b981;
+            margin-bottom: 8px;
+        }
+
+        .file-upload p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .file-upload small {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* View Modal Specific */
+        .view-modal .modal-content {
+            max-width: 700px;
+        }
+
+        .file-preview {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .file-preview i {
+            font-size: 80px;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+
+        .file-preview h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .file-preview p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .file-details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #d1fae5;
+            border-radius: 16px;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-item i {
+            font-size: 24px;
+            color: #10b981;
+            margin-bottom: 8px;
+        }
+
+        .detail-item .label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .detail-item .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .footer-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            th, td {
+                padding: 15px 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .file-details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-area">
+                <div class="logo-icon">TF</div>
+                <span class="logo-text">TraceForge</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="/about_page" class="nav-item">About</a>
+                <a href="/contact" class="nav-item">Contact</a>
+                <a href="/help" class="nav-item">Help</a>
+                <a href="/dashboard" class="nav-item">Dashboard</a>
+                <a href="/inspection_page" class="nav-item active">INSPECTION Module</a>
+            </nav>
+            
+            <div class="user-menu">
+                <div class="notification-badge has-notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="user-avatar">I</div>
+                    <div class="user-info">
+                        <div class="user-name">Inspector User</div>
+                        
+                    </div>
+                    <i class="fas fa-chevron-down" style="color: #94a3b8; font-size: 12px;"></i>
+                 <!-- Logout Dropdown Menu -->
+          <div class="logout-dropdown" id="logoutDropdown">
+            <div class="dropdown-header">
+              <div class="dropdown-user-info">
+                <span class="dropdown-user-name">User</span>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" id="profileBtn">
+              <i class="fas fa-user"></i>
+              Profile
+            </button>
+            <button class="dropdown-item" id="settingsBtn">
+              <i class="fas fa-cog"></i>
+              Settings
+            </button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item logout-btn" id="logoutBtn">
+              <i class="fas fa-sign-out-alt"></i>
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+    <main class="main-content">
+        <!-- Success Message Container -->
+        <div id="successMessage" style="display: none;"></div>
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="/modules">Modules</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>INSPECTION Module</span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-clipboard-check"></i>
+                INSPECTION Module
+            </h1>
+            <div class="header-actions">
+                <button onclick="openAddInspectionModal()" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Inspection Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total Inspections</h3>
+                    <div class="stat-number" id="totalFiles">0</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Passed</h3>
+                    <div class="stat-number" id="passedCount">0</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Failed</h3>
+                    <div class="stat-number" id="failedCount">0</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Pending</h3>
+                    <div class="stat-number" id="pendingCount">0</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inspection Files Table -->
+        <div class="table-container">
+            <div class="table-header">
+                <h2>
+                    <i class="fas fa-list"></i>
+                    Inspection Reports List
+                </h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search inspections..." id="searchInput">
+                </div>
+            </div>
+
+            <div id="emptyState" class="empty-state">
+                <i class="fas fa-clipboard-check"></i>
+                <h3>No Inspection Reports Found</h3>
+                <p>Get started by uploading your first inspection report.</p>
+                <button onclick="openAddInspectionModal()" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Inspection Report
+                </button>
+            </div>
+
+            <div id="tableWrapper" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Part Name</th>
+                            <th>File</th>
+                            <th>Status</th>
+                            <th>Inspector</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Dynamic rows will be added here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+       <!-- Footer Actions -->
+        <div class="footer-actions">
+            <a href="/dashboard" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </main>
+
+    <!-- Add Inspection Modal -->
+    <div id="addInspectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-plus-circle"></i>
+                    Add Inspection Report
+                </h3>
+                <button class="modal-close" onclick="closeAddInspectionModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addInspectionForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i>
+                            Part Name *
+                        </label>
+                        <input type="text" id="partName" class="form-control" placeholder="Enter part name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-file"></i>
+                            Inspection File *
+                        </label>
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p id="uploadText">Click to upload or drag and drop</p>
+                            <small>Supported formats: .pdf, .xlsx, .csv, .txt (Max 50MB)</small>
+                            <input type="file" id="fileInput" style="display: none;" accept=".pdf,.xlsx,.csv,.txt,.doc,.docx" onchange="updateFileName(this)" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-clipboard-check"></i>
+                            Inspection Status *
+                        </label>
+                        <select id="inspectionStatus" class="form-control" required>
+                            <option value="">Select Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Passed">Passed</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-star"></i>
+                            Quality Rating
+                        </label>
+                        <select id="qualityRating" class="form-control">
+                            <option value="5">Excellent (5/5)</option>
+                            <option value="4">Good (4/5)</option>
+                            <option value="3">Average (3/5)</option>
+                            <option value="2">Poor (2/5)</option>
+                            <option value="1">Critical (1/5)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-file-signature"></i>
+                            Inspection Notes
+                        </label>
+                        <textarea id="inspectionNotes" class="form-control" rows="3" placeholder="Enter inspection notes and findings"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddInspectionModal()">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary" onclick="uploadInspectionFile()">
+                    <i class="fas fa-upload"></i>
+                    Upload Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Inspection Modal - FIXED with proper buttons -->
+    <div id="viewInspectionModal" class="modal view-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-eye"></i>
+                    <span id="viewFileName">Inspection Report</span>
+                </h3>
+                <button class="modal-close" onclick="closeViewInspectionModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- File Preview -->
+                <div class="file-preview">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h3 id="previewTitle">Inspection Report</h3>
+                    <p id="previewDescription">Inspection details and results</p>
+                </div>
+
+                <!-- File Details Grid -->
+                <div class="file-details-grid">
+                    <div class="detail-item">
+                        <i class="fas fa-cube"></i>
+                        <div class="label">Part Name</div>
+                        <div class="value" id="viewPartName">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-file"></i>
+                        <div class="label">File Name</div>
+                        <div class="value" id="viewFileType">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-star"></i>
+                        <div class="label">Quality Rating</div>
+                        <div class="value" id="viewQualityRating">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-user"></i>
+                        <div class="label">Inspector</div>
+                        <div class="value" id="viewInspector">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <div class="label">Inspection Date</div>
+                        <div class="value" id="viewInspectionDate">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clipboard-check"></i>
+                        <div class="label">Status</div>
+                        <div class="value" id="viewStatus">-</div>
+                    </div>
+                </div>
+
+                <!-- Inspection Notes -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin: 20px 0;">
+                    <h4 style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #1e293b;">
+                        <i class="fas fa-file-signature" style="color: #10b981;"></i>
+                        Inspection Notes
+                    </h4>
+                    <p id="viewNotes" style="color: #475569; line-height: 1.6;">No notes provided</p>
+                </div>
+
+                <!-- Action Buttons - FIXED with correct function names -->
+                <div style="display: flex; gap: 16px; justify-content: center; margin-top: 20px;">
+                    <button onclick="downloadFromViewModal()" class="btn btn-primary">
+                        <i class="fas fa-download"></i>
+                        Download Report
+                    </button>
+                    <button onclick="openInspectionInNewTab()" class="btn btn-secondary">
+                        <i class="fas fa-external-link-alt"></i>
+                        Open in New Tab
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store uploaded files in localStorage
+        let inspectionFiles = JSON.parse(localStorage.getItem('inspectionFiles')) || [];
+        let currentViewIndex = -1; // Track currently viewed file index
+
+        // Initialize the page
+        function initializePage() {
+            updateTable();
+            updateStats();
+            
+            // Add sample data if empty
+            if (inspectionFiles.length === 0) {
+                const sampleFiles = [
+                    {
+                        id: 1,
+                        partName: 'Engine Block',
+                        fileName: 'engine_block_inspection.pdf',
+                        fileType: 'pdf',
+                        status: 'Passed',
+                        inspector: 'Admin User',
+                        date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                        qualityRating: '5',
+                        notes: 'All dimensions within tolerance. Surface finish excellent.'
+                    },
+                    {
+                        id: 2,
+                        partName: 'Piston Head',
+                        fileName: 'piston_inspection.xlsx',
+                        fileType: 'xlsx',
+                        status: 'Failed',
+                        inspector: 'Admin User',
+                        date: new Date(Date.now() - 86400000).toISOString().slice(0, 16).replace('T', ' '),
+                        qualityRating: '2',
+                        notes: 'Cracks detected during ultrasonic testing. Reject batch.'
+                    },
+                    {
+                        id: 3,
+                        partName: 'Crankshaft',
+                        fileName: 'crankshaft_inspection.pdf',
+                        fileType: 'pdf',
+                        status: 'Pending',
+                        inspector: 'Admin User',
+                        date: new Date(Date.now() - 172800000).toISOString().slice(0, 16).replace('T', ' '),
+                        qualityRating: '3',
+                        notes: 'Awaiting dimensional inspection results.'
+                    }
+                ];
+                inspectionFiles = sampleFiles;
+                localStorage.setItem('inspectionFiles', JSON.stringify(sampleFiles));
+                updateTable();
+                updateStats();
+            }
+        }
+
+        // Update table with current files
+        function updateTable() {
+            const tableBody = document.getElementById('tableBody');
+            const tableWrapper = document.getElementById('tableWrapper');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (inspectionFiles.length === 0) {
+                tableWrapper.style.display = 'none';
+                emptyState.style.display = 'block';
+            } else {
+                tableWrapper.style.display = 'block';
+                emptyState.style.display = 'none';
+                
+                let html = '';
+                inspectionFiles.forEach((file, index) => {
+                    const statusClass = file.status ? file.status.toLowerCase().replace(' ', '-') : 'pending';
+                    html += `
+                        <tr>
+                            <td>
+                                <div class="file-info">
+                                    <div class="file-icon">
+                                        <i class="fas fa-cube"></i>
+                                    </div>
+                                    <div class="file-details">
+                                        <div class="file-name">${file.partName}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="file-meta">${file.fileName}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge ${statusClass}">
+                                    <i class="fas ${file.status === 'Passed' ? 'fa-check-circle' : file.status === 'Failed' ? 'fa-times-circle' : 'fa-clock'}"></i>
+                                    ${file.status || 'Pending'}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="user-badge">
+                                    <i class="fas fa-user"></i>
+                                    ${file.inspector}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="date-badge">
+                                    <i class="fas fa-calendar"></i>
+                                    ${file.date}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button onclick="viewInspectionFile(${index})" class="action-btn view">
+                                        <i class="fas fa-eye"></i>
+                                        View
+                                    </button>
+                                    <button onclick="downloadInspectionFile(${index})" class="action-btn download">
+                                        <i class="fas fa-download"></i>
+                                        Download
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tableBody.innerHTML = html;
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalFiles = inspectionFiles.length;
+            document.getElementById('totalFiles').textContent = totalFiles;
+
+            const passedCount = inspectionFiles.filter(f => f.status === 'Passed').length;
+            const failedCount = inspectionFiles.filter(f => f.status === 'Failed').length;
+            const pendingCount = inspectionFiles.filter(f => f.status === 'Pending' || f.status === 'In Progress').length;
+
+            document.getElementById('passedCount').textContent = passedCount;
+            document.getElementById('failedCount').textContent = failedCount;
+            document.getElementById('pendingCount').textContent = pendingCount;
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            const searchText = this.value.toLowerCase();
+            const tableRows = document.querySelectorAll('tbody tr');
+            
+            tableRows.forEach(row => {
+                const partName = row.querySelector('.file-name')?.textContent.toLowerCase() || '';
+                const status = row.querySelector('.status-badge')?.textContent.toLowerCase() || '';
+                const inspector = row.querySelector('.user-badge')?.textContent.toLowerCase() || '';
+                
+                if (partName.includes(searchText) || status.includes(searchText) || inspector.includes(searchText)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Modal functions for Add Inspection
+        function openAddInspectionModal() {
+            document.getElementById('addInspectionModal').classList.add('active');
+        }
+
+        function closeAddInspectionModal() {
+            document.getElementById('addInspectionModal').classList.remove('active');
+            document.getElementById('addInspectionForm').reset();
+            document.getElementById('uploadText').innerHTML = 'Click to upload or drag and drop';
+        }
+
+        // Update file name when selected
+        function updateFileName(input) {
+            if (input.files && input.files[0]) {
+                const fileName = input.files[0].name;
+                document.getElementById('uploadText').innerHTML = '<strong>Selected:</strong> ' + fileName;
+            }
+        }
+
+        // Upload inspection file
+        function uploadInspectionFile() {
+            const partName = document.getElementById('partName').value;
+            const fileInput = document.getElementById('fileInput');
+            const status = document.getElementById('inspectionStatus').value;
+            const qualityRating = document.getElementById('qualityRating').value;
+            const notes = document.getElementById('inspectionNotes').value;
+
+            // Validation
+            if (!partName) {
+                alert('Please enter part name');
+                return;
+            }
+
+            if (!fileInput.files[0]) {
+                alert('Please select a file to upload');
+                return;
+            }
+
+            if (!status) {
+                alert('Please select inspection status');
+                return;
+            }
+
+            const fileName = fileInput.files[0].name;
+            const fileExt = fileName.split('.').pop().toLowerCase();
+            
+            // Create new inspection file object
+            const newFile = {
+                id: Date.now(),
+                partName: partName,
+                fileName: fileName,
+                fileType: fileExt,
+                status: status,
+                inspector: 'Admin User',
+                date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                qualityRating: qualityRating,
+                notes: notes || 'No notes provided',
+                fileSize: (fileInput.files[0].size / 1024).toFixed(2) + ' KB'
+            };
+
+            // Add to array
+            inspectionFiles.push(newFile);
+            
+            // Save to localStorage
+            localStorage.setItem('inspectionFiles', JSON.stringify(inspectionFiles));
+            
+            // Show success message
+            showSuccessMessage('Inspection report uploaded successfully!');
+            
+            // Update UI
+            updateTable();
+            updateStats();
+            
+            // Close modal
+            closeAddInspectionModal();
+        }
+
+        // View inspection file
+        function viewInspectionFile(index) {
+            currentViewIndex = index; // Store current index
+            const file = inspectionFiles[index];
+            
+            document.getElementById('viewFileName').textContent = file.fileName;
+            document.getElementById('viewPartName').textContent = file.partName;
+            document.getElementById('viewFileType').textContent = file.fileName;
+            document.getElementById('viewQualityRating').textContent = getRatingText(file.qualityRating);
+            document.getElementById('viewInspector').textContent = file.inspector;
+            document.getElementById('viewInspectionDate').textContent = file.date;
+            
+            // Set status with proper badge
+            const statusClass = file.status ? file.status.toLowerCase().replace(' ', '-') : 'pending';
+            document.getElementById('viewStatus').innerHTML = `<span class="status-badge ${statusClass}">
+                <i class="fas ${file.status === 'Passed' ? 'fa-check-circle' : file.status === 'Failed' ? 'fa-times-circle' : 'fa-clock'}"></i>
+                ${file.status || 'Pending'}
+            </span>`;
+            
+            document.getElementById('viewNotes').textContent = file.notes || 'No notes provided';
+            document.getElementById('previewTitle').textContent = file.partName;
+            document.getElementById('previewDescription').textContent = `Inspection report - ${file.status}`;
+            
+            document.getElementById('viewInspectionModal').classList.add('active');
+        }
+
+        // Get rating text
+        function getRatingText(rating) {
+            const ratings = {
+                '5': 'Excellent (5/5)',
+                '4': 'Good (4/5)',
+                '3': 'Average (3/5)',
+                '2': 'Poor (2/5)',
+                '1': 'Critical (1/5)'
+            };
+            return ratings[rating] || 'Not rated';
+        }
+
+        // Download inspection file - Works from table
+        function downloadInspectionFile(index) {
+            if (index === undefined || index >= inspectionFiles.length) {
+                alert('No file selected for download');
+                return;
+            }
+            
+            const file = inspectionFiles[index];
+            downloadFile(file);
+        }
+
+        // Download from view modal
+        function downloadFromViewModal() {
+            if (currentViewIndex === -1 || currentViewIndex >= inspectionFiles.length) {
+                alert('No file selected for download');
+                return;
+            }
+            
+            const file = inspectionFiles[currentViewIndex];
+            downloadFile(file);
+        }
+
+        // Common download function
+        function downloadFile(file) {
+            // Show download started message
+            showSuccessMessage(`Downloading ${file.fileName}...`);
+            
+            // Create a detailed report content
+            const content = `INSPECTION REPORT
+==============================
+Generated: ${new Date().toLocaleString()}
+
+PART INFORMATION
+------------------------
+Part Name: ${file.partName}
+File Name: ${file.fileName}
+File Type: ${file.fileType || 'N/A'}
+File Size: ${file.fileSize || 'Unknown'}
+
+INSPECTION DETAILS
+------------------------
+Status: ${file.status}
+Inspector: ${file.inspector}
+Inspection Date: ${file.date}
+Quality Rating: ${getRatingText(file.qualityRating)}
+
+INSPECTION NOTES
+------------------------
+${file.notes || 'No notes provided'}
+
+==============================
+This is a simulated download. In production, this would be the actual file.`;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.fileName.replace(/\.[^/.]+$/, '') + '_inspection_report.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showSuccessMessage(`Downloaded ${file.fileName} information`);
+        }
+
+        // Open in new tab function
+        function openInspectionInNewTab() {
+            if (currentViewIndex === -1 || currentViewIndex >= inspectionFiles.length) {
+                alert('No file selected to open');
+                return;
+            }
+            
+            const file = inspectionFiles[currentViewIndex];
+            
+            // Create HTML content for new tab
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>${file.fileName} - Inspection Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 40px; background: #f8fafc; }
+                        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+                        h1 { color: #10b981; border-bottom: 2px solid #10b981; padding-bottom: 10px; }
+                        .section { margin: 20px 0; }
+                        .label { font-weight: 600; color: #64748b; width: 150px; display: inline-block; }
+                        .value { color: #1e293b; }
+                        .notes { background: #d1fae5; padding: 20px; border-radius: 8px; margin-top: 20px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <h1>${file.partName} - Inspection Report</h1>
+                        
+                        <div class="section">
+                            <div><span class="label">File Name:</span> <span class="value">${file.fileName}</span></div>
+                            <div><span class="label">Status:</span> <span class="value">${file.status}</span></div>
+                            <div><span class="label">Inspector:</span> <span class="value">${file.inspector}</span></div>
+                            <div><span class="label">Date:</span> <span class="value">${file.date}</span></div>
+                            <div><span class="label">Quality Rating:</span> <span class="value">${getRatingText(file.qualityRating)}</span></div>
+                        </div>
+                        
+                        <div class="notes">
+                            <h3>Inspection Notes</h3>
+                            <p>${file.notes || 'No notes provided'}</p>
+                        </div>
+                        
+                        <p style="color: #94a3b8; font-size: 12px; margin-top: 30px;">
+                            Generated: ${new Date().toLocaleString()}
+                        </p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+        }
+
+        // Close view modal
+        function closeViewInspectionModal() {
+            document.getElementById('viewInspectionModal').classList.remove('active');
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const addModal = document.getElementById('addInspectionModal');
+            const viewModal = document.getElementById('viewInspectionModal');
+            
+            if (event.target == addModal) {
+                closeAddInspectionModal();
+            }
+            if (event.target == viewModal) {
+                closeViewInspectionModal();
+            }
+        };
+
+        // Initialize on page load
+        window.onload = function() {
+            initializePage();
+        };
+    </script>
+</body>
+</html>

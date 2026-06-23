@@ -1,0 +1,32 @@
+INSPECTION REPORT
+=================
+
+Part Name: Housing Component
+Inspection Date: 2024-01-15
+Inspector: Inspector Demo
+Status: PASSED
+
+DIMENSIONAL INSPECTION:
+- Length: 200.03mm (Tolerance: ±0.1mm) ✓ PASS
+- Width: 150.02mm (Tolerance: ±0.1mm) ✓ PASS
+- Wall Thickness: 5.01mm (Tolerance: ±0.05mm) ✓ PASS
+
+SURFACE FINISH:
+- External Surface: Ra 1.5μm ✓ PASS
+- Internal Surface: Ra 2.0μm ✓ PASS
+- Visual Inspection: No cracks or defects ✓ PASS
+
+MATERIAL VERIFICATION:
+- Material: Plastic ABS ✓ CONFIRMED
+- Color: Black ✓ VERIFIED
+- Density: 1.05 g/cm³ ✓ PASS
+
+FUNCTIONAL TESTING:
+- Fit Test: Proper assembly fit ✓ PASS
+- Impact Test: No damage at 5J impact ✓ PASS
+- Temperature Test: Stable at -20°C to 80°C ✓ PASS
+
+OVERALL RESULT: APPROVED FOR SHIPMENT
+
+Inspector Signature: _________________
+Date: 2024-01-15

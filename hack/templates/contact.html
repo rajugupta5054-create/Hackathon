@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge · contact (IST, form hides after reveal)</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f1f4f9 0%, #e9ecf3 100%);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1.5rem;
+        }
+
+        .contact-card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 3.5rem;
+            box-shadow: 0 30px 60px -10px rgba(67, 165, 231, 0.25),
+                        0 0 0 1px rgba(255,255,255,0.6) inset,
+                        0 8px 20px rgba(63, 128, 189, 0.08);
+            padding: 3.5rem 3rem;
+            border: 1px solid rgba(255,255,255,0.7);
+            transition: all 0.2s ease;
+        }
+
+        .tf-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .tf-icon {
+            background: #1a2e3f;
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 10px 18px -8px rgba(0,60,100,0.4);
+        }
+
+        .tf-header h1 {
+            font-weight: 620;
+            font-size: 2.2rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #1f3a4b, #142a38);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-left: 4px solid #3b6e9b;
+            padding-left: 1.2rem;
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #4f92bb;
+            margin-bottom: 2.8rem;
+            line-height: 1.5;
+            background: rgba(70, 130, 180, 0.06);
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            border: 1px solid rgba(60, 110, 150, 0.15);
+        }
+
+        .tagline i {
+            color: #2a6285;
+            margin-right: 0.6rem;
+            font-size: 1.5rem;
+            vertical-align: middle;
+        }
+
+        .contact-grid {
+            display: grid;
+            gap: 2.8rem;
+            margin: 2.5rem 0 2rem;
+            transition: grid-template-columns 0.2s ease;
+        }
+
+        .contact-grid.one-col {
+            grid-template-columns: 1fr;
+        }
+
+        .contact-grid.two-col {
+            grid-template-columns: 1fr 1.2fr;
+        }
+
+        .info-panel.hidden {
+            display: none;
+        }
+
+        .info-panel {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 2.5rem;
+            padding: 2.2rem 2rem;
+            border: 1px solid rgba(255,255,255,0.9);
+            box-shadow: 0 15px 30px -12px rgba(30,60,90,0.2);
+        }
+
+        .info-panel h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #12364b;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .info-panel > p {
+            color: #2e5b7a;
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px dashed rgba(60,110,150,0.3);
+            padding-bottom: 1.2rem;
+        }
+
+        .contact-method {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: white;
+            border-radius: 2rem;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 18px -8px rgba(0,50,80,0.1);
+            border: 1px solid rgba(255,255,255,0.8);
+            transition: transform 0.15s;
+        }
+
+        .contact-method:hover {
+            transform: scale(1.01);
+            background: #fafdff;
+        }
+
+        .method-icon {
+            width: 58px;
+            height: 58px;
+            background: #e3edf6;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #1d5983;
+        }
+
+        .method-detail h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #4c7a9c;
+            margin-bottom: 0.25rem;
+        }
+
+        .method-detail a, .method-detail .phone-number {
+            font-size: 1.6rem;
+            font-weight: 620;
+            color: #0b334a;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .method-detail .phone-number {
+            letter-spacing: 1px;
+        }
+
+        .method-detail a:hover {
+            color: #1d5b87;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .extra-meta {
+            margin-top: 2.2rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: 1.8rem;
+            padding: 1.3rem 1.8rem;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .extra-meta i {
+            color: #326185;
+            width: 28px;
+            font-size: 1.2rem;
+        }
+
+        .extra-meta span {
+            color: #1e4a69;
+            font-weight: 450;
+            margin-left: 0.5rem;
+        }
+
+        .form-panel {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 2.5rem;
+            padding: 2.2rem 2rem;
+            border: 1px solid rgba(255,255,255,0.9);
+            box-shadow: 0 15px 30px -12px rgba(30,60,90,0.15);
+        }
+
+        .form-panel.hidden {
+            display: none;
+        }
+
+        .form-panel h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #12364b;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-panel p {
+            color: #2e5b7a;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 1rem 1.4rem;
+            background: white;
+            border: 1px solid rgba(100,150,200,0.3);
+            border-radius: 2rem;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.15s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #2f6e9f;
+            box-shadow: 0 0 0 3px rgba(55, 110, 160, 0.15);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            background: #1d4b6e;
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 3rem;
+            font-size: 1.2rem;
+            font-weight: 550;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 18px -8px #1d4b6e80;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-submit:hover {
+            background: #25658b;
+            transform: translateY(-2px);
+            box-shadow: 0 18px 25px -10px #1d4b6e;
+        }
+
+        .btn-submit i {
+            font-size: 1.2rem;
+        }
+
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 1.8rem 2.5rem;
+            margin: 2.5rem 0 1.5rem;
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #1b4c6f;
+        }
+
+        .stat-item i {
+            font-size: 2rem;
+            color: #346f99;
+        }
+
+        .app-note {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: #5b7990;
+            text-align: right;
+            border-top: 1px solid rgba(53, 126, 179, 0.05);
+            padding-top: 1rem;
+        }
+
+        .contact-hint {
+            margin-top: 1.5rem; 
+            font-size:0.9rem; 
+            background: white; 
+            border-radius: 3rem; 
+            padding:0.5rem 1.2rem; 
+            display: inline-block;
+        }
+
+        @media (max-width: 900px) {
+            .contact-grid.two-col { grid-template-columns: 1fr; }
+            .contact-card { padding: 2rem 1.5rem; }
+        }
+        @media (max-width: 480px) {
+            .contact-method { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .method-detail a, .method-detail .phone-number { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="contact-card">
+        <div class="tf-header">
+            <div class="tf-icon"><i class="fas fa-cubes"></i></div>
+            <h1>TraceForge · contact us </h1>
+        </div>
+
+        <!-- tagline: first share your contact, then we share ours (IST) -->
+        <div class="tagline">
+            <i class="fas fa-handshake"></i> 
+            share your contact.
+        </div>
+
+        <!-- main grid: left panel (our contact) hidden initially, right form visible -->
+        <div class="contact-grid one-col" id="contactGrid">
+            <!-- LEFT: our contact info (email/phone) – hidden at start, now with IST -->
+            <div class="info-panel hidden" id="ourContactPanel">
+                <h2>Reach out directly</h2>
+                <p>Choose the channel that works best for you.</p>
+
+                <div class="contact-method">
+                    <div class="method-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="method-detail">
+                        <h3>Email</h3>
+                        <a href="mailto:traceforge@gmail.com">traceforge@gmail.com</a>
+                    </div>
+                </div>
+
+                <div class="contact-method">
+                    <div class="method-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div class="method-detail">
+                        <h3>Phone</h3>
+                        <div class="phone-number">9042083468</div>
+                    </div>
+                </div>
+
+                <!-- timezone updated to IST (Indian Standard Time) -->
+                <div class="extra-meta">
+                    <div style="display: flex; align-items: center; margin-bottom: 0.7rem;">
+                        <i class="fas fa-clock"></i>
+                        <span>Mon–Fri, 9am – 6pm (IST)</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-location-dot"></i>
+                        <span>traceforge support </span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.2rem; font-size:0.9rem; background: rgba(0,0,0,0.02); padding:0.8rem 1.2rem; border-radius: 2rem; color:#386282;">
+                    <i class="fas fa-shield" style="margin-right: 6px;"></i> 
+                    end-to-end encrypted · we protect your data
+                </div>
+            </div>
+
+            <!-- RIGHT: form (customer gives their contact) - will be hidden after reveal -->
+            <div class="form-panel" id="formPanel">
+                <h2>Introduce yourself</h2>
+                <p>After submission, this form will disappear – only our contact remains.</p>
+
+                <form id="contactForm">
+                    <div class="form-group">
+                        <input type="text" id="nameInput" placeholder="Your full name *" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="emailInput" placeholder="Your email address *" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="companyInput" placeholder="Company / organization (optional)">
+                    </div>
+                    <div class="form-group">
+                        <textarea id="messageInput" placeholder="How can we help? Tell us about your additive manufacturing workflow..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit" id="submitBtn"><i class="fas fa-paper-plane"></i> Send & reveal contact</button>
+                </form>
+
+                <!-- inline hint (will be hidden along with form) -->
+                <div class="contact-hint" id="inlineHint">
+                    <i class="fas fa-lock" style="color:#1f5a83;"></i> we’ll never share your info
+                </div>
+            </div>
+        </div>
+
+        <!-- stats row (always visible) -->
+        <div class="stats-row">
+            <div class="stat-item"><i class="fas fa-reply"></i> 24h <span>response time</span></div>
+            <div class="stat-item"><i class="fas fa-headset"></i> +50 <span>support experts</span></div>
+            <div class="stat-item"><i class="fas fa-shield-halved"></i> secure <span>communication</span></div>
+            <div class="stat-item"><i class="fas fa-globe"></i> global <span>manufacturing</span></div>
+        </div>
+
+        <!-- bottom reminder – updated after reveal -->
+        <div style="text-align: center; margin-top: 1rem; background: rgba(255,255,255,0.4); padding: 0.7rem; border-radius: 40px; color: #1e4968;" id="bottomReminder">
+            <i class="fas fa-check-circle" style="color: #297354;"></i> 
+            Please introduce yourself.
+        </div>
+
+        <div class="app-note">
+            <i class="fas fa-circle-check" style="color:#2e7d5e;"></i> TraceForge · IST hours · form hides after reveal
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const form = document.getElementById('contactForm');
+            const nameInput = document.getElementById('nameInput');
+            const emailInput = document.getElementById('emailInput');
+            const companyInput = document.getElementById('companyInput');
+            const messageInput = document.getElementById('messageInput');
+            const ourPanel = document.getElementById('ourContactPanel');
+            const formPanel = document.getElementById('formPanel');
+            const contactGrid = document.getElementById('contactGrid');
+            const bottomReminder = document.getElementById('bottomReminder');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Simple email validation
+            function isValidEmail(email) {
+                return email.includes('@') && email.includes('.') && email.trim().length > 5;
+            }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const name = nameInput.value.trim();
+                const email = emailInput.value.trim();
+
+                // Validate customer gave their contact
+                if (name === '') {
+                    alert('❓ Please enter your name (so we know who you are).');
+                    nameInput.focus();
+                    return;
+                }
+                if (!isValidEmail(email)) {
+                    alert('❓ Please enter a valid email address (e.g., name@domain.com).');
+                    emailInput.focus();
+                    return;
+                }
+
+                // Check if our contact panel is already revealed (shouldn't happen, but just in case)
+                if (!ourPanel.classList.contains('hidden')) {
+                    alert('📬 Our contact details are already shown above.');
+                    return;
+                }
+
+                // --- First time: reveal our contact and hide the form panel completely ---
+                
+                // Show our contact panel
+                ourPanel.classList.remove('hidden');
+                
+                // Hide the form panel (so "Introduce yourself" disappears)
+                formPanel.classList.add('hidden');
+                
+                // Switch grid to one column (so our panel takes full width)
+                contactGrid.classList.remove('two-col'); // just in case, but it's one-col initially
+                contactGrid.classList.add('one-col');
+
+                // Update bottom reminder to show our contact details
+                bottomReminder.innerHTML = `<i class="fas fa-check-circle" style="color: #297354;"></i> 
+                    You can now reach us at <strong>traceforge@gmail.com</strong> or call <strong>9087654321</strong> (IST hours)`;
+
+                
+                // (We do NOT clear fields because the whole form is hidden; but we can still clear for data hygiene)
+                nameInput.value = '';
+                emailInput.value = '';
+                companyInput.value = '';
+                messageInput.value = '';
+            });
+        })();
+    </script>
+</body>
+</html>

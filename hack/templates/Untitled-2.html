@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Blockchain</title>
+</head>
+<body>
+    <h1>Blockchain Page Test</h1>
+    <p>Total Blocks: {{ total_blocks }}</p>
+    <p>Is Valid: {{ is_valid }}</p>
+    
+    {% if ledger %}
+        <h2>Ledger Entries:</h2>
+        <ul>
+        {% for block in ledger %}
+            <li>Block {{ block.block_number }}: {{ block.transaction_type }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No ledger entries</p>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge - CAD Module</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Professional Header */
+        .header {
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .header-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.15);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 8px 16px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+
+        .nav-item.active {
+            color: #2563eb;
+            background: #eef2ff;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-badge {
+            background: #f1f5f9;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .notification-badge:hover {
+            background: #e2e8f0;
+            color: #2563eb;
+        }
+
+        .notification-badge.has-notification::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px 6px 6px;
+            background: #f8fafc;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-profile:hover {
+            background: #f1f5f9;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-info {
+            line-height: 1.4;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Logout Dropdown */
+    .logout-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      min-width: 240px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s ease;
+      z-index: 1001;
+      border: 1px solid #eef2f6;
+    }
+
+    .logout-dropdown.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .logout-dropdown::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: 25px;
+      width: 12px;
+      height: 12px;
+      background: white;
+      transform: rotate(45deg);
+      border-left: 1px solid #eef2f6;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .dropdown-user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dropdown-user-name {
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 14px;
+    }
+
+    .dropdown-user-email {
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: #eef2f6;
+      margin: 4px 0;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      background: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .dropdown-item:hover {
+      background: #f8fafc;
+    }
+
+    .dropdown-item i {
+      width: 18px;
+      color: #64748b;
+    }
+
+    .dropdown-item.logout-btn {
+      color: #ef4444;
+    }
+
+    .dropdown-item.logout-btn i {
+      color: #ef4444;
+    }
+
+    .dropdown-item.logout-btn:hover {
+      background: #fef2f2;
+    }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 30px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            color: #2563eb;
+        }
+
+        .breadcrumb i {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header h1 i {
+            color: #2563eb;
+            font-size: 32px;
+            background: #eef2ff;
+            padding: 10px;
+            border-radius: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #f8fafc;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            background: #eef2ff;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+            font-size: 24px;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .table-header {
+            padding: 24px 30px;
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-header h2 i {
+            color: #2563eb;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-box i {
+            color: #94a3b8;
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 20px 30px;
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eef2f6;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* File Info */
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: #eef2ff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+            font-size: 20px;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .file-meta {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-btn.view {
+            background: #eef2ff;
+            color: #2563eb;
+        }
+
+        .action-btn.view:hover {
+            background: #2563eb;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.download {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .action-btn.download:hover {
+            background: #475569;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* User Badge */
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .user-badge i {
+            color: #2563eb;
+            font-size: 12px;
+        }
+
+        /* Date Badge */
+        .date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .date-badge i {
+            color: #2563eb;
+            font-size: 12px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 16px;
+            color: #cbd5e1;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            padding: 24px 30px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            border-radius: 24px 24px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .form-label i {
+            color: #2563eb;
+            margin-right: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .file-upload {
+            border: 2px dashed #e2e8f0;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #2563eb;
+            background: #f8fafc;
+        }
+
+        .file-upload i {
+            font-size: 32px;
+            color: #2563eb;
+            margin-bottom: 8px;
+        }
+
+        .file-upload p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .file-upload small {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* Footer Actions */
+        .footer-actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+        }
+
+        /* View Modal Specific */
+        .view-modal .modal-content {
+            max-width: 800px;
+        }
+
+        .cad-preview {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 60px;
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .cad-preview i {
+            font-size: 80px;
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .cad-preview h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .cad-preview p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .file-details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 16px;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-item i {
+            font-size: 24px;
+            color: #2563eb;
+            margin-bottom: 8px;
+        }
+
+        .detail-item .label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .detail-item .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .footer-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            th, td {
+                padding: 15px 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .file-details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <!-- At the top of your cad_page.html, after the header -->
+{% if session.get('role') not in ['Engineer', 'Admin', 'SuperAdmin'] %}
+<script>
+    window.location.href = "/dashboard?error=unauthorized";
+</script>
+{% endif %}
+        <div class="header-container">
+            <div class="logo-area">
+                <div class="logo-icon">TF</div>
+                <span class="logo-text">TraceForge</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="/about_page" class="nav-item">About</a>
+                <a href="/contact" class="nav-item">Contact</a>
+                <a href="/help" class="nav-item">Help</a>
+                <a href="/dashboard" class="nav-item">Dashboard</a>
+                <a href="/cad_page" class="nav-item active">CAD Module</a>
+            </nav>
+            
+            <div class="user-menu">
+                <div class="notification-badge has-notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="user-avatar">E</div>
+                    <div class="user-info">
+                        <div class="user-role">Engineer User</div>
+                    </div>
+                    <i class="fas fa-chevron-down" style="color: #94a3b8; font-size: 12px;"></i>
+                 <!-- Logout Dropdown Menu -->
+          <div class="logout-dropdown" id="logoutDropdown">
+            <div class="dropdown-header">
+              <div class="dropdown-user-info">
+                <span class="dropdown-user-name">User</span>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" id="profileBtn">
+              <i class="fas fa-user"></i>
+              Profile
+            </button>
+            <button class="dropdown-item" id="settingsBtn">
+              <i class="fas fa-cog"></i>
+              Settings
+            </button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item logout-btn" id="logoutBtn">
+              <i class="fas fa-sign-out-alt"></i>
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+    
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-cube"></i>
+                CAD Module
+            </h1>
+            <div class="header-actions">
+                <button onclick="openAddCADModal()" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i>
+                    Add CAD File
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total CAD Files</h3>
+                    <div class="stat-number">{{ records|length }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-cubes"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>This Month</h3>
+                    <div class="stat-number">
+                        {% set month_count = 0 %}
+                        {% for record in records %}
+                            {% if record.timestamp|string|slice(0,7) == now|string|slice(0,7) %}
+                                {% set month_count = month_count + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ month_count }}
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Unique Contributors</h3>
+                    <div class="stat-number">
+                        {% set contributors = [] %}
+                        {% for record in records %}
+                            {% if record.updated_by not in contributors %}
+                                {% set contributors = contributors + [record.updated_by] %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ contributors|length }}
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+    <div class="stat-info">
+        <h3>Last Upload</h3>
+        <div class="stat-number">
+            {% if records %}
+                {{ records[0].timestamp|string|slice(0,10) }}
+            {% else %}
+                N/A
+            {% endif %}
+        </div>
+    </div>
+    <div class="stat-icon">
+        <i class="fas fa-clock"></i>
+    </div>
+</div>
+        </div>
+
+        <!-- CAD Files Table -->
+        <div class="table-container">
+            <div class="table-header">
+                <h2>
+                    <i class="fas fa-list"></i>
+                    CAD Files List
+                </h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search CAD files..." id="searchInput">
+                </div>
+            </div>
+
+            {% if records %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Part Name</th>
+                        <th>File</th>
+                        <th>Uploaded By</th>
+                        <th>Upload Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>
+                            <div class="file-info">
+                                <div class="file-icon">
+                                    <i class="fas fa-cube"></i>
+                                </div>
+                                <div class="file-details">
+                                    <div class="file-name">{{ record.part_name }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if record.file_name %}
+                            <span class="file-meta">{{ record.file_name }}</span>
+                            {% else %}
+                            <span style="color: #94a3b8;">No file</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="user-badge">
+                                <i class="fas fa-user"></i>
+                                {{ record.updated_by }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="date-badge">
+                                <i class="fas fa-calendar"></i>
+                                {{ record.timestamp }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button onclick="viewCADFile('{{ record.file_name }}', '{{ record.part_name }}', '{{ record.updated_by }}', '{{ record.timestamp }}')" class="action-btn view">
+                                    <i class="fas fa-eye"></i>
+                                    View
+                                </button>
+                                <a href="/download/{{ record.file_name }}" class="action-btn download" download>
+                                    <i class="fas fa-download"></i>
+                                    Download
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-cube"></i>
+                <h3>No CAD Files Found</h3>
+                <p>Get started by uploading your first CAD file.</p>
+                <button onclick="openAddCADModal()" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i>
+                    Upload CAD File
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="footer-actions">
+            <a href="/dashboard" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </main>
+
+    <!-- Add CAD Modal -->
+    <div id="addCADModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-plus-circle"></i>
+                    Add CAD File
+                </h3>
+                <button class="modal-close" onclick="closeAddCADModal()">&times;</button>
+            </div>
+            <form action="/add_cad" method="POST" enctype="multipart/form-data" id="addCADForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i>
+                            Part Name
+                        </label>
+                        <input type="text" name="part_name" class="form-control" placeholder="Enter part name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-file"></i>
+                            CAD File
+                        </label>
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p id="uploadText">Click to upload or drag and drop</p>
+                            <small>Supported formats: .stl, .step, .iges, .dwg, .obj (Max 100MB)</small>
+                            <input type="file" id="fileInput" name="cad_file" style="display: none;" accept=".stl,.step,.iges,.dwg,.obj,.3dm,.stp" onchange="updateFileName(this)" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-info-circle"></i>
+                            Description (Optional)le
+                        </label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Enter description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddCADModal()">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i>
+                        Upload CAD
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View CAD Modal -->
+    <div id="viewCADModal" class="modal view-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-eye"></i>
+                    <span id="viewFileName">CAD File Viewer</span>
+                </h3>
+                <button class="modal-close" onclick="closeViewCADModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- File Details Grid -->
+                <div class="file-details-grid">
+                    <div class="detail-item">
+                        <i class="fas fa-cube"></i>
+                        <div class="label">Part Name</div>
+                        <div class="value" id="viewPartName">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-file"></i>
+                        <div class="label">File Type</div>
+                        <div class="value" id="viewFileType">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-user"></i>
+                        <div class="label">Uploaded By</div>
+                        <div class="value" id="viewUploadedBy">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <div class="label">Upload Date</div>
+                        <div class="value" id="viewUploadDate">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-ruler"></i>
+                        <div class="label">File Size</div>
+                        <div class="value" id="viewFileSize">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <div class="label">Status</div>
+                        <div class="value" style="color: #10b981;">Available</div>
+                    </div>
+                </div>
+
+                <!-- CAD Preview -->
+                <div class="cad-preview">
+                    <i class="fas fa-cube"></i>
+                    <h3 id="previewTitle">CAD File Preview</h3>
+                    <p id="previewDescription">Click download to view the file in your default CAD application</p>
+                    
+                    <!-- Quick Actions -->
+                    <div style="display: flex; gap: 16px; justify-content: center; margin-top: 20px;">
+                        <a href="#" id="downloadFromViewBtn" class="btn btn-primary" download style="padding: 12px 30px;">
+                            <i class="fas fa-download"></i>
+                            Download File
+                        </a>
+                        <button onclick="openInNewTab()" class="btn btn-secondary" style="padding: 12px 30px;">
+                            <i class="fas fa-external-link-alt"></i>
+                            Open in New Tab
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div style="background: #f8fafc; padding: 16px; border-radius: 12px; margin-top: 20px;">
+                    <h4 style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #1e293b;">
+                        <i class="fas fa-info-circle" style="color: #2563eb;"></i>
+                        How to view CAD files:
+                    </h4>
+                    <ul style="list-style: none; color: #64748b; font-size: 13px; line-height: 1.8;">
+                        <li><i class="fas fa-download" style="color: #2563eb; width: 20px;"></i> Download the file to your computer</li>
+                        <li><i class="fas fa-cube" style="color: #2563eb; width: 20px;"></i> Open with CAD software (AutoCAD, SolidWorks, Fusion 360, etc.)</li>
+                        <li><i class="fas fa-globe" style="color: #2563eb; width: 20px;"></i> Or use online CAD viewers for quick preview</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeViewCADModal()" class="btn btn-primary">
+                    <i class="fas fa-check"></i>
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        const searchText = this.value.toLowerCase();
+        const tableRows = document.querySelectorAll('tbody tr');
+        
+        tableRows.forEach(row => {
+            const partName = row.querySelector('.file-name').textContent.toLowerCase();
+            const uploadedBy = row.querySelector('.user-badge').textContent.toLowerCase();
+            
+            if (partName.includes(searchText) || uploadedBy.includes(searchText)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    // Modal functions for Add CAD
+    function openAddCADModal() {
+        document.getElementById('addCADModal').classList.add('active');
+    }
+
+    function closeAddCADModal() {
+        document.getElementById('addCADModal').classList.remove('active');
+        document.getElementById('addCADForm').reset();
+        document.getElementById('uploadText').innerHTML = 'Click to upload or drag and drop';
+    }
+
+    // Update file name when selected
+    function updateFileName(input) {
+        if (input.files && input.files[0]) {
+            const fileName = input.files[0].name;
+            document.getElementById('uploadText').innerHTML = '<strong>Selected:</strong> ' + fileName;
+        }
+    }
+
+    // View CAD functions
+    function viewCADFile(fileName, partName, uploadedBy, timestamp) {
+        // Set values in modal
+        document.getElementById('viewFileName').textContent = fileName;
+        document.getElementById('viewPartName').textContent = partName;
+        document.getElementById('viewFileType').textContent = fileName.split('.').pop().toUpperCase();
+        document.getElementById('viewUploadedBy').textContent = uploadedBy;
+        document.getElementById('viewUploadDate').textContent = timestamp;
+        document.getElementById('previewTitle').textContent = partName;
+        document.getElementById('previewDescription').textContent = 'Click download to view ' + fileName;
+        
+        // Simulate file size (you can get this from backend)
+        const randomSize = Math.floor(Math.random() * 10) + 1;
+        document.getElementById('viewFileSize').textContent = randomSize + ' MB';
+        
+        // Update download button
+        document.getElementById('downloadFromViewBtn').href = '/download/' + fileName;
+        
+        // Show modal
+        document.getElementById('viewCADModal').classList.add('active');
+    }
+
+    function closeViewCADModal() {
+        document.getElementById('viewCADModal').classList.remove('active');
+    }
+
+    function openInNewTab() {
+        const downloadLink = document.getElementById('downloadFromViewBtn').href;
+        window.open(downloadLink, '_blank');
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        const addModal = document.getElementById('addCADModal');
+        const viewModal = document.getElementById('viewCADModal');
+        
+        if (event.target == addModal) {
+            closeAddCADModal();
+        }
+        if (event.target == viewModal) {
+            closeViewCADModal();
+        }
+    };
+
+    // FIXED: Form submission - REMOVED THE ALERT THAT WAS BLOCKING SUBMISSION
+    document.getElementById('addCADForm').addEventListener('submit', function(e) {
+        // Log the data being submitted (optional)
+        const formData = new FormData(this);
+        console.log('Submitting CAD file to server:');
+        for (let pair of formData.entries()) {
+            console.log(pair[0] + ': ' + pair[1]);
+        }
+        
+        // REMOVED: alert('Uploading CAD file to server...');
+        // The alert was blocking form submission
+        
+        // IMPORTANT: Do NOT call e.preventDefault()
+        // Let the form submit normally to the server
+    });
+
+    // Download tracking
+    document.querySelectorAll('.download').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const fileName = this.getAttribute('href').split('/').pop();
+            console.log('Downloading file:', fileName);
+            // You can track downloads here
+        });
+    });
+</script>
+</body>
+</html>

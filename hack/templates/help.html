@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge · inline mail panel</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(155deg, #eef2f6 0%, #dee7f0 100%);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #142a38;
+            min-height: 100vh;
+            padding: 1.5rem 1rem;
+            position: relative;
+        }
+
+        /* main card */
+        .help-card {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 60px -10px rgba(10, 40, 60, 0.25),
+                        0 0 0 1px rgba(255,255,255,0.6) inset;
+            padding: 1.8rem 2rem;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .tf-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .tf-icon {
+            background: #1a2e3f;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 10px 18px -8px rgba(0,60,100,0.4);
+        }
+
+        .tf-icon img {
+            width: 68%;
+            height: 68%;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
+
+        .tf-header h1 {
+            font-weight: 620;
+            font-size: 1.9rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #1f3a4b, #142a38);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-left: 4px solid #3b6e9b;
+            padding-left: 1rem;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: #30546b;
+            margin-bottom: 1.5rem;
+            background: rgba(70, 130, 180, 0.06);
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            display: inline-block;
+            border: 1px solid rgba(60, 110, 150, 0.15);
+        }
+
+        .tagline i {
+            color: #2a6285;
+            margin-right: 0.6rem;
+        }
+
+        /* help content */
+        .help-content {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(6px);
+            border-radius: 2rem;
+            padding: 1.5rem 1.8rem;
+            margin: 1.2rem 0;
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+
+        .help-content h2 {
+            font-size: 1.9rem;
+            font-weight: 670;
+            color: #103c54;
+            margin-bottom: 0.8rem;
+        }
+
+        .help-content p {
+            color: #245776;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .help-stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .help-stat-item {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            color: #1b5c7e;
+            border: 1px solid #c6dcee;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1rem;
+        }
+
+        .help-stat-item i {
+            color: #1d4b6e;
+            font-size: 1.2rem;
+        }
+
+        /* --- community row with integrated mailbox panel --- */
+        .community-row {
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(5px);
+            border-radius: 2rem;
+            padding: 1.2rem 1.5rem;
+            margin: 1rem 0 0.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .community-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #1b4a6a;
+        }
+
+        .community-text i {
+            color: #2e7d5e;
+            margin-right: 8px;
+        }
+
+        .community-buttons {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .btn-community {
+            background: white;
+            border-radius: 30px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            color: #1c5377;
+            border: 1px solid #aac5de;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+            cursor: default;
+        }
+
+        /* ---- NEW: small integrated mail box (appears inside the app) ---- */
+        .mailbox-trigger {
+            background: #1d4b6e;
+            color: white;
+            border-radius: 30px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 8px 14px -10px #103d58;
+            transition: background 0.15s;
+        }
+        .mailbox-trigger i {
+            color: white;
+            font-size: 1rem;
+        }
+        .mailbox-trigger:hover {
+            background: #256f9c;
+        }
+
+        /* small mailbox panel (initially hidden) */
+        .inline-mailbox {
+            margin-top: 1rem;
+            background: white;
+            border-radius: 1.8rem;
+            box-shadow: 0 15px 30px -15px #1d3f5a;
+            border: 1px solid #e3eef9;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            max-height: 0;
+            opacity: 0;
+            padding: 0 1.2rem;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
+        .inline-mailbox.open {
+            max-height: 340px;        /* enough for compact form */
+            opacity: 1;
+            padding: 1.2rem 1.2rem 1.5rem 1.2rem;
+            transform: translateY(0);
+            pointer-events: all;
+            margin-bottom: 0.5rem;
+        }
+
+        .mailbox-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+        }
+        .mailbox-header h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #103c54;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .mailbox-header h4 i {
+            color: #1d4b6e;
+        }
+        .close-mailbox {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            color: #4d708a;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .close-mailbox:hover {
+            color: #1d2f3c;
+        }
+
+        .mail-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .mail-form input, .mail-form textarea {
+            border: 1px solid #cbddee;
+            border-radius: 24px;
+            padding: 0.7rem 1.2rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #f9fcff;
+            outline: none;
+            width: 100%;
+        }
+        .mail-form input:focus, .mail-form textarea:focus {
+            border-color: #1d4b6e;
+            background: white;
+        }
+        .mail-form textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+        .mail-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.8rem;
+            margin-top: 0.3rem;
+        }
+        .send-mail-btn {
+            background: #1d4b6e;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0.6rem 1.8rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .send-mail-btn:hover {
+            background: #256f9c;
+        }
+        .cancel-mail-btn {
+            background: transparent;
+            border: 1px solid #c2d6e8;
+            border-radius: 30px;
+            padding: 0.6rem 1.4rem;
+            font-weight: 500;
+            color: #1b4a6a;
+            cursor: pointer;
+        }
+        .cancel-mail-btn:hover {
+            background: #e1eefb;
+        }
+
+        /* footer */
+        .app-note {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #487a9c;
+            text-align: right;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            padding-top: 0.8rem;
+        }
+
+        /* chatbot unchanged */
+        .chatbot-button {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 65px;
+            height: 65px;
+            border-radius: 35px;
+            background: #1d4b6e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            box-shadow: 0 15px 30px -8px #0a2a40;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.6);
+            z-index: 1000;
+        }
+
+        .chatbot-panel {
+            position: fixed;
+            bottom: 105px;
+            right: 25px;
+            width: 340px;
+            height: 480px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px #0e2d42;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            transform: scale(0);
+            opacity: 0;
+            transform-origin: bottom right;
+            z-index: 1001;
+        }
+        .chatbot-panel.open {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .chat-header {
+            background: #1d4b6e;
+            color: white;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .close-chat {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: #f8fafd;
+        }
+        .message {
+            max-width: 85%;
+            padding: 0.6rem 1rem;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .bot-message {
+            background: white;
+            align-self: flex-start;
+        }
+        .user-message {
+            background: #1d4b6e;
+            color: white;
+            align-self: flex-end;
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 0.8rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 1px solid #dde7f0;
+            border-radius: 30px;
+        }
+        .chat-input-area button {
+            background: #1d4b6e;
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            margin-left: 6px;
+            border: none;
+            cursor: pointer;
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 0.6rem 1rem;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+        @media (max-width: 700px) {
+            .inline-mailbox.open { max-height: 380px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="help-card">
+        <div class="tf-header">
+            <div class="tf-icon">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2L2 7v10l10 5 10-5V7l-10-5zm0 2.5l7 3.5-7 3.5-7-3.5 7-3.5zm-8 5.7l7 3.5v7l-7-3.5v-7zm10 10.5v-7l7-3.5v7l-7 3.5z'/%3E%3C/svg%3E" alt="TraceForge">
+            </div>
+            <h1>TraceForge · help us</h1>
+        </div>
+
+        <div class="tagline">
+            <i class="fas fa-hand-holding-heart"></i> 
+            strengthen the digital thread together
+        </div>
+
+        <!-- Help Us section (compact) -->
+        <div class="help-content">
+            <h2>Help Us Build a Better Future</h2>
+            <p>
+                TraceForge is more than just a platform — it's a community of engineers, security experts, 
+                and manufacturing pioneers working together to revolutionize additive manufacturing. 
+                Your insights, feedback, and contributions help us build a more secure, efficient, and 
+                connected ecosystem for everyone.
+            </p>
+            <p>
+                Whether you're a seasoned manufacturing professional or just getting started with 3D printing, 
+                your perspective matters. By sharing your experiences and challenges, you help shape the tools 
+                that will define the future of digital manufacturing. Together, we can create a platform that 
+                truly understands and serves the needs of the additive manufacturing community.
+            </p>
+            
+            <div class="help-stats">
+                <div class="help-stat-item"><i class="fas fa-users"></i> 500+ Community Members</div>
+                <div class="help-stat-item"><i class="fas fa-globe-asia"></i> 20+ Countries</div>
+                <div class="help-stat-item"><i class="fas fa-lightbulb"></i> 150+ Ideas Implemented</div>
+            </div>
+        </div>
+
+        <!-- community row + integrated mailbox (small, inside the app) -->
+        <div class="community-row">
+            <div class="community-text">
+                <i class="fas fa-cubes"></i> Join us in shaping the future of traceforge.
+            </div>
+            <div class="community-buttons">
+                <span class="btn-community"><i class="fab fa-slack"></i> Community Slack</span>
+                <!-- mailbox trigger button (replaces mail link) -->
+                <button class="mailbox-trigger" id="showMailboxBtn">
+                    <i class="fas fa-envelope"></i> hello@traceforge.io
+                </button>
+            </div>
+        </div>
+
+        <!-- SMALL MAILBOX PANEL (opens inside the app) -->
+        <div class="inline-mailbox" id="inlineMailbox">
+            <div class="mailbox-header">
+                <h4><i class="fas fa-paper-plane"></i> Message us directly</h4>
+                <button class="close-mailbox" id="closeMailboxBtn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="mail-form">
+                <input type="email" placeholder="Your email" id="senderEmail" value="hello@traceforge.io" readonly style="background:#f0f5fa; color:#1d4b6e; font-weight:500;">
+                <input type="text" placeholder="Subject" id="mailSubject" value="Help us / contribution">
+                <textarea placeholder="Your message..." id="mailBody">I'd like to help with TraceForge. Tell me more!</textarea>
+                <div class="mail-actions">
+                    <button class="cancel-mail-btn" id="dismissMailBtn">Cancel</button>
+                    <button class="send-mail-btn" id="sendMailBtn"><i class="fas fa-paper-plane"></i> Send note</button>
+                </div>
+            </div>
+            <div style="font-size:0.8rem; color:#39739d; margin-top: 0.5rem; text-align: right;">
+                <i class="fas fa-lock"></i> demo — message is logged to console
+            </div>
+        </div>
+
+        <div class="app-note">
+            <i class="fas fa-hand-holding-heart" style="color:#2a7d5e;"></i> every voice strengthens the digital thread
+        </div>
+    </div>
+
+    <!-- chatbot widget -->
+    <div class="chatbot-button" id="chatbotButton">
+        <i class="fas fa-comment-dots"></i>
+    </div>
+    <div class="chatbot-panel" id="chatbotPanel">
+        <div class="chat-header">
+            <h3><i class="fas fa-robot"></i> TraceForge Assistant</h3>
+            <button class="close-chat" id="closeChat"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">👋 Hi! I'm your TraceForge assistant. Ask me anything about:<br><br>• How to get involved<br>• Community contributions<br>• Our mission<br>• Manufacturing workflows<br><br>How can I help?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Type your message..." autocomplete="off">
+            <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- MAILBOX (small inline panel) -----
+            const showBtn = document.getElementById('showMailboxBtn');
+            const mailbox = document.getElementById('inlineMailbox');
+            const closeBtn = document.getElementById('closeMailboxBtn');
+            const dismissBtn = document.getElementById('dismissMailBtn');
+            const sendBtn = document.getElementById('sendMailBtn');
+
+            function openMailbox() {
+                mailbox.classList.add('open');
+            }
+            function closeMailbox() {
+                mailbox.classList.remove('open');
+            }
+
+            showBtn.addEventListener('click', openMailbox);
+            closeBtn.addEventListener('click', closeMailbox);
+            dismissBtn.addEventListener('click', closeMailbox);
+
+            // Optional: send functionality (demo: log to console and show alert)
+            sendBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const subject = document.getElementById('mailSubject').value;
+                const body = document.getElementById('mailBody').value;
+                // In a real app, you'd send to a server. Here we just show a friendly message.
+                alert(`📬 Thanks for reaching out! (Demo)\nSubject: ${subject}\nMessage: ${body}`);
+                console.log('Mail demo:', { to: 'hello@traceforge.io', subject, body });
+                closeMailbox();
+                // optionally reset fields
+                document.getElementById('mailSubject').value = 'Help us / contribution';
+                document.getElementById('mailBody').value = "I'd like to help with TraceForge. Tell me more!";
+            });
+
+            // ----- CHATBOT (unchanged) -----
+            const chatButton = document.getElementById('chatbotButton');
+            const chatPanel = document.getElementById('chatbotPanel');
+            const closeChat = document.getElementById('closeChat');
+            const sendButton = document.getElementById('sendMessage');
+            const userInput = document.getElementById('userInput');
+            const chatMessages = document.getElementById('chatMessages');
+
+            chatButton.addEventListener('click', function() {
+                chatPanel.classList.toggle('open');
+                if (chatPanel.classList.contains('open')) userInput.focus();
+            });
+
+            closeChat.addEventListener('click', function() {
+                chatPanel.classList.remove('open');
+            });
+
+            function getResponse(message) {
+                const msg = message.toLowerCase();
+                if (msg.includes('help') || msg.includes('contribute') || msg.includes('involve')) 
+                    return "We'd love your help! You can contribute by sharing feedback, joining our community Slack, or using the new inline mailbox above. Every voice matters!";
+                else if (msg.includes('mission') || msg.includes('vision')) 
+                    return "TraceForge's mission is to unite additive manufacturing teams through secure, connected digital threads.";
+                else if (msg.includes('manufacturing') || msg.includes('workflow')) 
+                    return "TraceForge streamlines additive manufacturing workflow — from CAD to inspection. Full traceability.";
+                else if (msg.includes('community') || msg.includes('slack')) 
+                    return "Join our community Slack using the button above!";
+                else if (msg.includes('hello') || msg.includes('hi')) 
+                    return "👋 Hello! Ask me about TraceForge, community, or how to get involved.";
+                else 
+                    return "I'm here to help! Ask about our mission, community, or manufacturing workflows.";
+            }
+
+            function addMessage(text, sender) {
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+                msgDiv.textContent = text;
+                chatMessages.appendChild(msgDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function showTypingIndicator() {
+                const id = 'typing-' + Date.now();
+                const div = document.createElement('div');
+                div.id = id;
+                div.className = 'typing-indicator';
+                div.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return id;
+            }
+
+            function removeTypingIndicator(id) {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            }
+
+            function sendUserMessage() {
+                const message = userInput.value.trim();
+                if (!message) return;
+                addMessage(message, 'user');
+                userInput.value = '';
+                const typingId = showTypingIndicator();
+                setTimeout(() => {
+                    removeTypingIndicator(typingId);
+                    addMessage(getResponse(message), 'bot');
+                }, 600);
+            }
+
+            sendButton.addEventListener('click', sendUserMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); sendUserMessage(); }
+            });
+
+            // close mailbox if click outside? not necessary; we have close buttons.
+        })();
+    </script>
+</body>
+</html>

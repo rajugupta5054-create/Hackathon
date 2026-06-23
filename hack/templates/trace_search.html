@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceForge - Traceability Search</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Professional Header */
+        .header {
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .header-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.15);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 8px 16px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+
+        .nav-item.active {
+            color: #2563eb;
+            background: #eef2ff;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-badge {
+            background: #f1f5f9;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .notification-badge:hover {
+            background: #e2e8f0;
+            color: #2563eb;
+        }
+
+        .notification-badge.has-notification::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px 6px 6px;
+            background: #f8fafc;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-profile:hover {
+            background: #f1f5f9;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-info {
+            line-height: 1.4;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 30px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            color: #2563eb;
+        }
+
+        .breadcrumb i {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header h1 i {
+            color: #8b5cf6;
+            font-size: 32px;
+            background: #ede9fe;
+            padding: 10px;
+            border-radius: 16px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 16px;
+            margin-top: 8px;
+            margin-left: 54px;
+        }
+
+        /* Search Container */
+        .search-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef2f6;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .search-header {
+            padding: 24px 30px;
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .search-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-header h2 i {
+            color: #8b5cf6;
+        }
+
+        .search-body {
+            padding: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .search-input-group {
+            flex: 1;
+        }
+
+        .search-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .search-label i {
+            color: #8b5cf6;
+            margin-right: 8px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            color: #94a3b8;
+            font-size: 18px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            background: #ffffff;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+
+        .search-input.error {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+
+        .search-btn {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            box-shadow: 0 8px 16px rgba(139, 92, 246, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(139, 92, 246, 0.3);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .search-btn.loading {
+            pointer-events: none;
+        }
+
+        .search-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .search-btn i {
+            font-size: 18px;
+        }
+
+        /* Recent Searches */
+        .recent-searches {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .recent-label {
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .recent-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .recent-tag {
+            padding: 6px 12px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .recent-tag:hover {
+            background: #ede9fe;
+            border-color: #8b5cf6;
+            color: #6d28d9;
+            transform: translateY(-1px);
+        }
+
+        .recent-tag i {
+            font-size: 12px;
+            color: #8b5cf6;
+        }
+
+        /* Info Message */
+        .info-message {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1;
+            padding: 20px 30px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .info-message i {
+            font-size: 24px;
+            color: #0284c7;
+        }
+
+        .info-message p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message i {
+            font-size: 20px;
+            color: #ef4444;
+        }
+
+        .error-message span {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .error-message .close-error {
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .error-message .close-error:hover {
+            opacity: 1;
+        }
+
+        /* Footer Actions */
+        .footer-actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 16px;
+            justify-content: flex-start;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #8b5cf6;
+            color: #8b5cf6;
+            background: #f8fafc;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-btn {
+                justify-content: center;
+            }
+            
+            .footer-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .recent-searches {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-area">
+                <div class="logo-icon">TF</div>
+                <span class="logo-text">TraceForge</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="/about_page" class="nav-item">About</a>
+                <a href="/contact" class="nav-item">Contact</a>
+                <a href="/help" class="nav-item">Help</a>
+                <a href="/dashboard" class="nav-item">Dashboard</a>
+                <a href="/trace_search" class="nav-item active">Traceability</a>
+            </nav>
+            
+            <div class="user-menu">
+                <div class="notification-badge has-notification">
+                    <i class="fas fa-bell"></i>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="user-avatar">{{ session.get('user', 'U')[0] if session.get('user') else 'A' }}</div>
+                    <div class="user-info">
+                        <div class="user-name">{{ session.get('user', 'Admin User') }}</div>
+                        <div class="user-role">{{ session.get('role', 'Administrator') }}</div>
+                    </div>
+                    <i class="fas fa-chevron-down" style="color: #94a3b8; font-size: 12px;"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Traceability Search</span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-sitemap"></i>
+                Traceability Search
+            </h1>
+            <p>Search for a part name to view its complete lifecycle history across all modules</p>
+        </div>
+
+        <!-- Search Container - FIXED with correct URL -->
+        <div class="search-container">
+            <div class="search-header">
+                <h2>
+                    <i class="fas fa-search"></i>
+                    Search Part
+                </h2>
+            </div>
+            <div class="search-body">
+                <!-- FIXED: Using the working URL /trace_search with POST method -->
+                <form action="/trace_search" method="POST" class="search-form" id="searchForm" onsubmit="return validateSearch(event)">
+                    <div class="search-input-group">
+                        <label class="search-label">
+                            <i class="fas fa-cube"></i>
+                            Enter Part Name
+                        </label>
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" name="part_name" class="search-input" id="partInput" 
+                                   placeholder="e.g., Engine Block, Piston, Crankshaft" 
+                                   value=""
+                                   required minlength="2" maxlength="100">
+                        </div>
+                    </div>
+                    <button type="submit" class="search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                        <span>Search</span>
+                    </button>
+                </form>
+
+                <!-- Error container for validation messages -->
+                <div id="errorContainer" style="display: none;"></div>
+
+                <!-- Recent Searches - Quick links that fill and submit the form -->
+                <div class="recent-searches">
+                    <span class="recent-label">
+                        <i class="fas fa-clock"></i>
+                        Quick Search:
+                    </span>
+                    <div class="recent-tags">
+                        <span class="recent-tag" onclick="quickSearch('Engine Block')">
+                            <i class="fas fa-cube"></i>
+                            Engine Block
+                        </span>
+                        <span class="recent-tag" onclick="quickSearch('Piston')">
+                            <i class="fas fa-cube"></i>
+                            Piston
+                        </span>
+                        <span class="recent-tag" onclick="quickSearch('Crankshaft')">
+                            <i class="fas fa-cube"></i>
+                            Crankshaft
+                        </span>
+                        <span class="recent-tag" onclick="quickSearch('Cylinder Head')">
+                            <i class="fas fa-cube"></i>
+                            Cylinder Head
+                        </span>
+                        <span class="recent-tag" onclick="quickSearch('Connecting Rod')">
+                            <i class="fas fa-cube"></i>
+                            Connecting Rod
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Message -->
+        <div class="info-message">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <p><strong>How it works:</strong> Enter a part name and click Search. You'll be taken to the traceability page showing all records for that part across CAD, BUILD, and INSPECTION modules.</p>
+                <p style="margin-top: 8px; font-size: 13px;">Example parts in database: Engine Block, Piston, Crankshaft, Cylinder Head, Connecting Rod</p>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="footer-actions">
+            <a href="/dashboard" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </main>
+
+    <script>
+        // Quick search function - fills the input and submits the form
+        function quickSearch(partName) {
+            // Find the input field and set its value
+            const inputField = document.getElementById('partInput');
+            if (inputField) {
+                inputField.value = partName;
+                
+                // Trigger validation and submit
+                validateAndSubmit();
+            }
+        }
+
+        // Validate and submit form
+        function validateAndSubmit() {
+            const inputField = document.getElementById('partInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const errorContainer = document.getElementById('errorContainer');
+            
+            // Clear previous errors
+            inputField.classList.remove('error');
+            errorContainer.style.display = 'none';
+            errorContainer.innerHTML = '';
+            
+            // Validate input
+            const partName = inputField.value.trim();
+            
+            if (!partName) {
+                showError('Please enter a part name');
+                inputField.classList.add('error');
+                inputField.focus();
+                return false;
+            }
+            
+            if (partName.length < 2) {
+                showError('Part name must be at least 2 characters long');
+                inputField.classList.add('error');
+                inputField.focus();
+                return false;
+            }
+            
+            // Show loading state
+            searchBtn.disabled = true;
+            searchBtn.classList.add('loading');
+            searchBtn.innerHTML = '<i class="fas fa-spinner"></i><span>Searching...</span>';
+            
+            // Submit the form
+            document.getElementById('searchForm').submit();
+            return true;
+        }
+
+        // Form validation on submit
+        function validateSearch(event) {
+            event.preventDefault();
+            return validateAndSubmit();
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>${message}</span>
+                    <i class="fas fa-times close-error" onclick="this.parentElement.remove()"></i>
+                </div>
+            `;
+            errorContainer.style.display = 'block';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                const errorMsg = document.querySelector('.error-message');
+                if (errorMsg) {
+                    errorMsg.remove();
+                }
+            }, 5000);
+        }
+
+        // Add enter key support with validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputField = document.getElementById('partInput');
+            const searchBtn = document.getElementById('searchBtn');
+            
+            if (inputField) {
+                // Enter key handler
+                inputField.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        validateAndSubmit();
+                    }
+                });
+                
+                // Clear error on input
+                inputField.addEventListener('input', function() {
+                    this.classList.remove('error');
+                    const errorContainer = document.getElementById('errorContainer');
+                    errorContainer.style.display = 'none';
+                    errorContainer.innerHTML = '';
+                });
+            }
+            
+            // Restore button state if form was submitted (handles back button)
+            if (searchBtn) {
+                searchBtn.disabled = false;
+                searchBtn.classList.remove('loading');
+                searchBtn.innerHTML = '<i class="fas fa-search"></i><span>Search</span>';
+            }
+        });
+
+        // Handle page visibility change (for when user returns to page)
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                const searchBtn = document.getElementById('searchBtn');
+                if (searchBtn) {
+                    searchBtn.disabled = false;
+                    searchBtn.classList.remove('loading');
+                    searchBtn.innerHTML = '<i class="fas fa-search"></i><span>Search</span>';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
