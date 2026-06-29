@@ -1,16 +1,103 @@
-<h2>Add INSPECTION Part</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quality Inspection</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  body { font-family:'Segoe UI',sans-serif; background:#0f172a; color:#e2e8f0; margin:0; }
+  .wrap { max-width:780px; margin:40px auto; padding:30px; background:#1e293b; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  h2 { color:#f472b6; border-bottom:2px solid #f472b6; padding-bottom:10px; margin-bottom:6px; }
+  .subtitle { color:#94a3b8; font-size:13px; margin-bottom:20px; }
+  label { display:block; margin:14px 0 5px; color:#cbd5e1; font-size:14px; }
+  input, select { width:100%; padding:10px; border:1px solid #334155; border-radius:6px; background:#0f172a; color:#e2e8f0; box-sizing:border-box; font-size:14px; }
+  input:focus, select:focus { outline:none; border-color:#f472b6; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .btn { background:linear-gradient(135deg,#db2777,#9333ea); color:#fff; border:0; padding:12px 24px; border-radius:8px; cursor:pointer; font-size:15px; margin-top:20px; display:inline-flex; align-items:center; gap:8px; }
+  .btn:hover { opacity:.9; }
+  .info { background:#4a044e; color:#f5d0fe; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-size:13px; line-height:1.7; }
+  .info b { color:#f0abfc; }
+  .section-title { color:#f472b6; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin:22px 0 4px; border-top:1px solid #334155; padding-top:16px; }
+  a.back { color:#94a3b8; text-decoration:none; display:inline-block; margin-top:18px; font-size:14px; }
+  .flash { padding:10px 16px; border-radius:6px; margin-bottom:16px; font-size:14px; }
+  .flash.success { background:#14532d; color:#bbf7d0; }
+  .flash.error { background:#7f1d1d; color:#fecaca; }
+  .file-note { font-size:12px; color:#64748b; margin-top:4px; }
+  .result-pass { color:#4ade80; font-weight:600; }
+  .result-fail { color:#f87171; font-weight:600; }
+  .result-cond { color:#fbbf24; font-weight:600; }
+  .tech-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+  .tech-item { background:#0f172a; border:1px solid #334155; border-radius:6px; padding:8px 12px; font-size:12px; }
+  .tech-item b { color:#f472b6; display:block; }
+  .tech-item span { color:#94a3b8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2><i class="fas fa-magnifying-glass-chart"></i> Quality Inspection</h2>
+  <p class="subtitle">Stage 5 of 6 — Compare the finished part with the original CAD, generate the inspection report, SHA-256 hash it, and store the verified certificate on the blockchain.</p>
 
-<form method="POST" enctype="multipart/form-data">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="flash {{ category }}"><i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i> {{ message }}</div>
+  {% endfor %}
+  {% endwith %}
 
-    Part Name:
-    <input type="text" name="part_name" required><br><br>
+  <div class="info">
+    <i class="fas fa-clipboard-check"></i>
+    <b>Process:</b> Compare finished part with original CAD → Generate inspection report → SHA-256 hash report → Store verified certificate on blockchain<br>
+    <i class="fas fa-shield-halved"></i> <b>Data Integrity:</b> Report hashed · Stored on blockchain · Output: Verified Inspection Certificate
+  </div>
 
-    Upload INSPECTION File:
-    <input type="file" name="file" required><br><br>
+  <p class="section-title"><i class="fas fa-microscope"></i> Inspection Techniques</p>
+  <div class="tech-grid">
+    <div class="tech-item"><b>CT Scanning</b><span>Internal defect detection, voids, cracks — non-destructive</span></div>
+    <div class="tech-item"><b>Optical Scanning</b><span>Surface geometry capture and deviation mapping vs CAD</span></div>
+    <div class="tech-item"><b>Dimensional (CMM)</b><span>Coordinate Measuring Machine — precise dimensional check</span></div>
+    <div class="tech-item"><b>Mechanical Testing</b><span>Tensile, hardness, fatigue, impact testing</span></div>
+  </div>
 
-    <button type="submit">Submit</button>
+  <form method="POST" enctype="multipart/form-data">
 
-</form>
+    <p class="section-title"><i class="fas fa-cube"></i> Part Identity</p>
+    <label>Part Name <span style="color:#f87171">*</span></label>
+    <input type="text" name="part_name" required placeholder="e.g. Bracket-A12">
 
-<br>
-<a href="/inspection_page">Back</a>
+    <p class="section-title"><i class="fas fa-vials"></i> Inspection Details</p>
+    <div class="row">
+      <div>
+        <label>Inspection Technique <span style="color:#f87171">*</span></label>
+        <select name="inspection_type" required>
+          <option value="CT Scanning">CT Scanning</option>
+          <option value="Optical Scanning">Optical Scanning</option>
+          <option value="Dimensional Measurement (CMM)">Dimensional Measurement (CMM)</option>
+          <option value="Mechanical Testing">Mechanical Testing</option>
+          <option value="Surface Roughness">Surface Roughness</option>
+          <option value="X-Ray">X-Ray Radiography</option>
+          <option value="Ultrasonic Testing">Ultrasonic Testing</option>
+        </select>
+      </div>
+      <div>
+        <label>Inspection Result <span style="color:#f87171">*</span></label>
+        <select name="inspection_result" required>
+          <option value="PASS">✅ PASS — meets all specifications</option>
+          <option value="CONDITIONAL">⚠️ CONDITIONAL — minor deviations</option>
+          <option value="FAIL">❌ FAIL — does not meet specifications</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="section-title"><i class="fas fa-file-pdf"></i> Inspection Report</p>
+    <label>Upload Inspection Report File <span style="color:#f87171">*</span></label>
+    <input type="file" name="inspection_file" required accept=".pdf,.png,.jpg,.jpeg,.csv,.txt,.json,.docx">
+    <p class="file-note">Accepted: .pdf, .png, .jpg, .csv, .txt, .json, .docx — file will be SHA-256 hashed and stored immutably</p>
+
+    <button class="btn" type="submit">
+      <i class="fas fa-certificate"></i> Issue Verified Certificate
+    </button>
+  </form>
+
+  <a class="back" href="/inspection_page">&larr; Back to Inspection Records</a>
+</div>
+</body>
+</html>

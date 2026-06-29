@@ -1,8 +1,8 @@
-# =====================================================
+﻿# =====================================================
 # IMPORTS
 # =====================================================
 
-from flask import Flask, render_template, request, redirect, session, send_from_directory, flash, url_for
+from flask import Flask, render_template, request, redirect, session, send_from_directory, flash, url_for, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from functools import wraps
 from werkzeug.utils import secure_filename
@@ -11,6 +11,9 @@ import datetime
 import bcrypt
 import os
 import uuid
+import random
+import json
+import requests
 
 # =====================================================
 # APP CONFIGURATION
@@ -34,7 +37,7 @@ ALLOWED_EXTENSIONS = {
     # Image formats
     "png", "jpg", "jpeg", "gif", "bmp", "tiff",
     # CAD formats
-    "stl", "step", "stp", "iges", "igs", "dwg", "dxf", 
+    "stl", "step", "stp", "iges", "igs", "dwg", "dxf",
     "obj", "3dm", "3mf", "fcstd", "sldprt", "sldasm",
     # 3D formats
     "glb", "gltf", "ply", "off",
@@ -65,13 +68,47 @@ class User(db.Model):
 
 class Part(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    part_id = db.Column(db.String(64), index=True)              # e.g. PT-2026-0001
     part_name = db.Column(db.String(100))
-    stage = db.Column(db.String(50))
+    stage = db.Column(db.String(50))                             # DESIGN / BUILD_PREP / MANUFACTURING / POST_PROCESSING / INSPECTION / DIGITAL_TWIN
     performed_by = db.Column(db.String(100))
     updated_by = db.Column(db.String(100))
     timestamp = db.Column(db.String(100))
     hash_value = db.Column(db.String(256))
     file_name = db.Column(db.String(200))
+    file_hash = db.Column(db.String(256))                        # SHA-256 of the uploaded file
+    previous_hash = db.Column(db.String(256))                    # chain link
+    # Design metadata
+    designer_id = db.Column(db.String(100))
+    version_number = db.Column(db.String(50))
+    material_spec = db.Column(db.String(200))
+    # Build-prep metadata
+    cad_source_format = db.Column(db.String(20))                 # STL / AMF / 3MF / STEP
+    mesh_resolution = db.Column(db.String(50))                   # fine / coarse / numeric
+    slicer_software = db.Column(db.String(100))
+    gcode_file = db.Column(db.String(200))
+    # Manufacturing metadata
+    machine_id = db.Column(db.String(100))
+    process_type = db.Column(db.String(100))                    # FDM / SLS / SLA / DMLS / MJF
+    sensor_temperature = db.Column(db.String(50))
+    laser_power = db.Column(db.String(50))
+    melt_pool_status = db.Column(db.String(100))
+    build_time_minutes = db.Column(db.String(50))
+    sensor_log_file = db.Column(db.String(200))
+    # Post-processing metadata
+    post_operation = db.Column(db.String(200))                   # heat-treatment / support-removal / finishing
+    operator_id = db.Column(db.String(100))
+    environment_params = db.Column(db.String(200))
+    # Inspection metadata
+    inspection_type = db.Column(db.String(100))                  # CT / optical / dimensional / mechanical
+    inspection_result = db.Column(db.String(50))                 # PASS / FAIL / CONDITIONAL
+    report_file = db.Column(db.String(200))
+    # Digital twin metadata
+    twin_payload = db.Column(db.Text)                            # serialized snapshot
+    # Blockchain metadata
+    block_index = db.Column(db.Integer)
+    user_id = db.Column(db.String(100))
+    block_hash = db.Column(db.String(256))
 
 # =====================================================
 # HELPER FUNCTIONS
@@ -105,7 +142,7 @@ def role_required(*roles):
             if "user" not in session:
                 return redirect("/login")
             if session.get("role") not in roles:
-                return "<h2 style='color:red;text-align:center;'>Access Denied ❌</h2>"
+                return "<h2 style='color:red;text-align:center;'>Access Denied âŒ</h2>"
             return f(*args, **kwargs)
         return wrapper
     return decorator
@@ -115,44 +152,119 @@ def role_required(*roles):
 # ADD PART STAGE WITH ROLE CHECK
 # =====================================================
 
-def add_part_stage(part_name, stage, uploaded_file):
+def add_part_stage(part_name, stage, uploaded_file, extra=None):
+    """Create a stage record for `part_name` and append a new blockchain link.
+
+    `extra` is an optional dict carrying all the stage-specific metadata
+    (designer_id, version, material, machine_id, sensor data, etc.).
+    The chain links every new block to the previous block's hash so the
+    workflow is fully tamper-evident.
+    """
+    extra = extra or {}
     timestamp = str(datetime.datetime.now())
 
     last_record = Part.query.order_by(Part.id.desc()).first()
-    previous_hash = last_record.hash_value if last_record else "0"
+    previous_hash = last_record.hash_value if last_record else "0" * 64
 
     current_user = session.get("user", "unknown")
-    data_string = part_name + stage + current_user + timestamp + previous_hash
-    hash_value = generate_hash(data_string)
+    user_id = str(session.get("user_id", ""))
+
+    # Stable part id (one per part_name) so blocks can be grouped by part.
+    part_id = extra.get("part_id")
+    if not part_id:
+        existing = Part.query.filter_by(part_name=part_name).first()
+        part_id = existing.part_id if existing and existing.part_id else \
+            "PT-" + datetime.datetime.now().strftime("%Y%m%d") + "-" + uuid.uuid4().hex[:6].upper()
 
     filename = None
+    file_hash = ""
 
     if uploaded_file and hasattr(uploaded_file, 'filename') and uploaded_file.filename != "":
         if allowed_file(uploaded_file.filename):
-            # Create unique filename to avoid conflicts
             unique_name = str(uuid.uuid4()) + "_" + secure_filename(uploaded_file.filename)
             file_path = os.path.join(app.config["UPLOAD_FOLDER"], unique_name)
             uploaded_file.save(file_path)
             filename = unique_name
-            print(f"File saved: {file_path}")
+            # Hash the bytes that were actually persisted
+            with open(file_path, 'rb') as f:
+                file_hash = hashlib.sha256(f.read()).hexdigest()
         else:
-            print(f"File type not allowed: {uploaded_file.filename}")
             return None
 
+    # Build the canonical data string used to compute the block hash.
+    # The data dict is serialised in a stable order so re-hashing is reproducible.
+    canonical = {
+        "part_id": part_id,
+        "part_name": part_name,
+        "stage": stage,
+        "performed_by": current_user,
+        "user_id": user_id,
+        "machine_id": extra.get("machine_id", ""),
+        "timestamp": timestamp,
+        "file_hash": file_hash,
+        "previous_hash": previous_hash,
+        "metadata": {k: v for k, v in extra.items() if k not in {"part_id", "machine_id"}},
+    }
+    data_string = json.dumps(canonical, sort_keys=True, default=str)
+    hash_value = generate_hash(data_string)
+
+    block_index = (last_record.block_index + 1) if (last_record and last_record.block_index is not None) \
+        else (Part.query.count() + 1)
+
     new_record = Part(
+        part_id=part_id,
         part_name=part_name,
         stage=stage,
         performed_by=current_user,
         updated_by=current_user,
+        user_id=user_id,
         timestamp=timestamp,
         hash_value=hash_value,
-        file_name=filename
+        block_hash=hash_value,
+        previous_hash=previous_hash,
+        file_name=filename,
+        file_hash=file_hash,
+        block_index=block_index,
+        designer_id=extra.get("designer_id"),
+        version_number=extra.get("version_number"),
+        material_spec=extra.get("material_spec"),
+        cad_source_format=extra.get("cad_source_format"),
+        mesh_resolution=extra.get("mesh_resolution"),
+        slicer_software=extra.get("slicer_software"),
+        gcode_file=extra.get("gcode_file"),
+        machine_id=extra.get("machine_id"),
+        process_type=extra.get("process_type"),
+        sensor_temperature=extra.get("sensor_temperature"),
+        laser_power=extra.get("laser_power"),
+        melt_pool_status=extra.get("melt_pool_status"),
+        build_time_minutes=extra.get("build_time_minutes"),
+        sensor_log_file=extra.get("sensor_log_file"),
+        post_operation=extra.get("post_operation"),
+        operator_id=extra.get("operator_id"),
+        environment_params=extra.get("environment_params"),
+        inspection_type=extra.get("inspection_type"),
+        inspection_result=extra.get("inspection_result"),
+        report_file=extra.get("report_file"),
+        twin_payload=extra.get("twin_payload"),
     )
 
     db.session.add(new_record)
     db.session.commit()
-    print(f"Record added to database with file: {filename}")
-    return filename
+    return filename, part_id, hash_value
+
+
+WORKFLOW_STAGES = ["DESIGN", "BUILD_PREP", "MANUFACTURING",
+                   "POST_PROCESSING", "INSPECTION", "DIGITAL_TWIN"]
+
+
+def allowed_stages_for_role(role):
+    return {
+        "Engineer":   ["DESIGN", "BUILD_PREP", "DIGITAL_TWIN"],
+        "Operator":   ["MANUFACTURING", "POST_PROCESSING"],
+        "Inspector":  ["INSPECTION"],
+        "Admin":      WORKFLOW_STAGES,
+        "SuperAdmin": WORKFLOW_STAGES,
+    }.get(role, [])
 
 
 # =====================================================
@@ -193,17 +305,17 @@ def login():
         if user and user.is_active and bcrypt.checkpw(password.encode(), user.password):
             # Clear any existing session
             session.clear()
-            
+
             # Set session variables
             session.permanent = True
             session["user"] = user.name
             session["role"] = user.role
             session["email"] = user.email
             session["user_id"] = user.id
-            
+
             print(f"User logged in: {user.name}, Role: {user.role}")
             print(f"Session data: {dict(session)}")
-            
+
             return redirect("/dashboard")
 
         return "Invalid Credentials"
@@ -225,12 +337,12 @@ def send_otp():
     phone = request.form.get('phone')
     if not phone or not phone.isdigit() or len(phone) != 10:
         return jsonify({'status': 'error', 'message': 'Invalid phone number'}), 400
-    
+
     otp = str(random.randint(100000, 999999))
     session['otp'] = otp
     session['otp_phone'] = phone
 
-    API_KEY = "YOUR_FAST2SMS_API_KEY"   # ← paste your key here
+    API_KEY = "YOUR_FAST2SMS_API_KEY"   # â† paste your key here
     try:
         r = requests.get(
             f"https://www.fast2sms.com/dev/bulkV2",
@@ -288,10 +400,18 @@ def logout():
 @app.route("/dashboard")
 @login_required
 def dashboard():
+    active_users = User.query.filter_by(is_active=True).count()
+    cad_count = Part.query.filter_by(stage="DESIGN").count()
+    build_count = Part.query.filter_by(stage="MANUFACTURING").count()
+    inspection_count = Part.query.filter_by(stage="INSPECTION").count()
     return render_template(
         "dashboard.html",
         role=session.get("role"),
-        title="Dashboard"
+        title="Dashboard",
+        active_users=active_users,
+        cad_count=cad_count,
+        build_count=build_count,
+        inspection_count=inspection_count,
     )
 
 # ---------------- REGISTER (Admin + SuperAdmin) ----------------
@@ -387,64 +507,41 @@ def create_user():
 
     hashed_pw = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
     new_user = User(name=name, email=email, password=hashed_pw, role=role, is_active=True)
-    
+
     db.session.add(new_user)
     db.session.commit()
     flash(f"User {email} created successfully!", "success")
     return redirect(url_for("manage_users"))
 
-# ---------------- CAD ----------------
+# ---------------- DESIGN STAGE (CAD creation) ----------------
 @app.route("/add_cad", methods=["GET", "POST"])
 @login_required
 def add_cad():
     role = session.get("role")
-
-    # Role permission
     if role not in ["Engineer", "Admin", "SuperAdmin"]:
-        return "Access Denied"
+        return "<h2 style='color:red;text-align:center;margin-top:50px;'>Access Denied &mdash; Engineers only</h2>"
 
     if request.method == "POST":
-        # Debug information
-        print("=" * 50)
-        print("ADD CAD FORM SUBMITTED")
-        print("Form data:", request.form)
-        print("Files:", request.files)
-        print("Session user:", session.get("user"))
-        print("Session role:", session.get("role"))
-        
-        # Get form data
-        part_name = request.form.get("part_name")
+        part_name = request.form.get("part_name", "").strip()
         file = request.files.get("cad_file")
-        
-        print(f"Part name: {part_name}")
-        print(f"File: {file}")
-        print(f"Filename: {file.filename if file else 'No file'}")
-
         if not part_name:
-            flash("Part name is required", "error")
-            return redirect(request.url)
-
+            flash("Part name is required", "error"); return redirect(request.url)
         if not file or file.filename == "":
-            flash("No file selected", "error")
-            return redirect(request.url)
-
-        # Check if file type is allowed
+            flash("No file selected", "error"); return redirect(request.url)
         if not allowed_file(file.filename):
-            flash(f"File type not allowed! Allowed types: {', '.join(ALLOWED_EXTENSIONS)}", "error")
-            return redirect(request.url)
+            flash("File type not allowed.", "error"); return redirect(request.url)
 
-        # Add to database with file
-        filename = add_part_stage(part_name, "CAD", file)
-        
-        if filename:
-            flash(f"CAD file '{file.filename}' uploaded successfully!", "success")
-            print(f"File saved successfully: {filename}")
+        extra = {
+            "designer_id": request.form.get("designer_id", ""),
+            "version_number": request.form.get("version_number", "1.0"),
+            "material_spec": request.form.get("material_spec", ""),
+        }
+        result = add_part_stage(part_name, "DESIGN", file, extra)
+        if result:
+            flash(f"Design '{part_name}' sealed on blockchain (hash {result[2][:10]}...)", "success")
         else:
             flash("Error uploading file", "error")
-            print("Error uploading file")
-
         return redirect("/cad_page")
-
     return render_template("add_cad.html")
 
 # ---------------- CAD PAGE ----------------
@@ -452,134 +549,247 @@ def add_cad():
 @login_required
 def cad_page():
     role = session.get("role")
-    
-    # Same role permission
     if role not in ["Engineer", "Admin", "SuperAdmin"]:
         return "Access Denied"
-    
-    records = Part.query.filter_by(stage="CAD").order_by(Part.id.desc()).all()
-    print(f"CAD Page: Found {len(records)} records")
-    
+    records = Part.query.filter_by(stage="DESIGN").order_by(Part.id.desc()).all()
     return render_template("cad_page.html", records=records)
 
-# ---------------- BUILD ----------------
-@app.route("/add_build", methods=["GET", "POST"])
+
+# ---------------- BUILD PREPARATION (mesh / slicing) ----------------
+@app.route("/add_build_prep", methods=["GET", "POST"])
 @login_required
-def add_build():
+def add_build_prep():
     role = session.get("role")
-
-    if role not in ["Operator", "Admin", "SuperAdmin"]:
-        return "<h2 style='color:red;text-align:center;margin-top:50px;'>Access Denied ❌<br>Only Operators can access Build module</h2>"
-
+    if role not in ["Engineer", "Admin", "SuperAdmin"]:
+        return "Access Denied &mdash; Engineers only"
     if request.method == "POST":
-        # Debug information
-        print("=" * 50)
-        print("ADD BUILD FORM SUBMITTED")
-        print("Form data:", request.form)
-        print("Files:", request.files)
-        print("Session user:", session.get("user"))
-        print("Session role:", session.get("role"))
-        
-        # Get form data
-        part_name = request.form.get("part_name")
-        file = request.files.get("build_file")
-        
-        print(f"Part name: {part_name}")
-        print(f"File: {file}")
-        print(f"Filename: {file.filename if file else 'No file'}")
-
+        part_name = request.form.get("part_name", "").strip()
+        cad_format = request.form.get("cad_source_format", "STL")
+        mesh_resolution = request.form.get("mesh_resolution", "fine")
+        slicer_software = request.form.get("slicer_software", "")
+        file = request.files.get("mesh_file")
         if not part_name:
-            flash("Part name is required", "error")
-            return redirect(request.url)
-
+            flash("Part name is required", "error"); return redirect(request.url)
         if not file or file.filename == "":
-            flash("No file selected", "error")
-            return redirect(request.url)
-
-        # Check if file type is allowed
+            flash("Mesh / G-code file is required", "error"); return redirect(request.url)
         if not allowed_file(file.filename):
-            flash(f"File type not allowed! Allowed types: {', '.join(ALLOWED_EXTENSIONS)}", "error")
-            return redirect(request.url)
-
-        # Add to database with file
-        filename = add_part_stage(part_name, "BUILD", file)
-        
-        if filename:
-            flash(f"BUILD file '{file.filename}' uploaded successfully!", "success")
-            print(f"File saved successfully: {filename}")
+            flash("File type not allowed.", "error"); return redirect(request.url)
+        extra = {
+            "cad_source_format": cad_format,
+            "mesh_resolution": mesh_resolution,
+            "slicer_software": slicer_software,
+            "gcode_file": file.filename,
+        }
+        result = add_part_stage(part_name, "BUILD_PREP", file, extra)
+        if result:
+            flash(f"Build-prep step recorded for '{part_name}'.", "success")
         else:
             flash("Error uploading file", "error")
-            print("Error uploading file")
+        return redirect("/build_prep_page")
+    return render_template("add_build_prep.html")
 
-        return redirect("/build_page")
-
-    return render_template("add_build.html")
-
-@app.route("/build_page")
+@app.route("/build_prep_page")
 @login_required
-def build_page():
-    records = Part.query.filter_by(stage="BUILD").all()
-    return render_template("build_page.html", records=records)
+def build_prep_page():
+    records = Part.query.filter_by(stage="BUILD_PREP").order_by(Part.id.desc()).all()
+    return render_template("build_prep_page.html", records=records)
 
-# ---------------- INSPECTION ----------------
+
+# ---------------- ADDITIVE MANUFACTURING (machine / sensor data) ----------------
+@app.route("/add_manufacturing", methods=["GET", "POST"])
+@login_required
+def add_manufacturing():
+    role = session.get("role")
+    if role not in ["Operator", "Admin", "SuperAdmin"]:
+        return "<h2 style='color:red;text-align:center;margin-top:50px;'>Access Denied &mdash; Operators only</h2>"
+    if request.method == "POST":
+        part_name = request.form.get("part_name", "").strip()
+        machine_id = request.form.get("machine_id", "")
+        process_type = request.form.get("process_type", "")
+        sensor_temperature = request.form.get("sensor_temperature", "")
+        laser_power = request.form.get("laser_power", "")
+        melt_pool_status = request.form.get("melt_pool_status", "")
+        build_time_minutes = request.form.get("build_time_minutes", "")
+        file = request.files.get("sensor_log")
+        if not part_name or not machine_id:
+            flash("Part name and machine ID are required", "error"); return redirect(request.url)
+        if not file or file.filename == "":
+            flash("Sensor log file is required", "error"); return redirect(request.url)
+        if not allowed_file(file.filename):
+            flash("File type not allowed.", "error"); return redirect(request.url)
+        extra = {
+            "machine_id": machine_id,
+            "process_type": process_type,
+            "sensor_temperature": sensor_temperature,
+            "laser_power": laser_power,
+            "melt_pool_status": melt_pool_status,
+            "build_time_minutes": build_time_minutes,
+            "sensor_log_file": file.filename,
+        }
+        result = add_part_stage(part_name, "MANUFACTURING", file, extra)
+        if result:
+            flash(f"Manufacturing log sealed for '{part_name}'.", "success")
+        else:
+            flash("Error uploading file", "error")
+        return redirect("/manufacturing_page")
+    return render_template("add_manufacturing.html")
+
+@app.route("/manufacturing_page")
+@login_required
+def manufacturing_page():
+    records = Part.query.filter_by(stage="MANUFACTURING").order_by(Part.id.desc()).all()
+    return render_template("manufacturing_page.html", records=records)
+
+
+# ---------------- POST-PROCESSING ----------------
+@app.route("/add_post_processing", methods=["GET", "POST"])
+@login_required
+def add_post_processing():
+    role = session.get("role")
+    if role not in ["Operator", "Admin", "SuperAdmin"]:
+        return "<h2 style='color:red;text-align:center;margin-top:50px;'>Access Denied &mdash; Operators only</h2>"
+    if request.method == "POST":
+        part_name = request.form.get("part_name", "").strip()
+        post_operation = request.form.get("post_operation", "")
+        operator_id = request.form.get("operator_id", "")
+        environment_params = request.form.get("environment_params", "")
+        file = request.files.get("post_file")
+        if not part_name or not post_operation:
+            flash("Part name and post-process operation are required", "error"); return redirect(request.url)
+        if not file or file.filename == "":
+            flash("Evidence file is required", "error"); return redirect(request.url)
+        if not allowed_file(file.filename):
+            flash("File type not allowed.", "error"); return redirect(request.url)
+        machine_id = request.form.get("machine_id", "")
+        extra = {
+            "post_operation": post_operation,
+            "operator_id": operator_id,
+            "environment_params": environment_params,
+            "machine_id": machine_id,
+        }
+        result = add_part_stage(part_name, "POST_PROCESSING", file, extra)
+        if result:
+            flash(f"Post-processing record added for '{part_name}'.", "success")
+        else:
+            flash("Error uploading file", "error")
+        return redirect("/post_processing_page")
+    return render_template("add_post_processing.html")
+
+@app.route("/post_processing_page")
+@login_required
+def post_processing_page():
+    records = Part.query.filter_by(stage="POST_PROCESSING").order_by(Part.id.desc()).all()
+    return render_template("post_processing_page.html", records=records)
+
+
+# ---------------- INSPECTION (CT/optical/dimensional/mechanical) ----------------
 @app.route("/add_inspection", methods=["GET", "POST"])
 @login_required
 def add_inspection():
     role = session.get("role")
-
     if role not in ["Inspector", "Admin", "SuperAdmin"]:
-        return "<h2 style='color:red;text-align:center;margin-top:50px;'>Access Denied ❌<br>Only Inspectors can access Inspection module</h2>"
-
+        return "<h2 style='color:red;text-align:center;margin-top:50px;'>Access Denied &mdash; Inspectors only</h2>"
     if request.method == "POST":
-        # Debug information
-        print("=" * 50)
-        print("ADD INSPECTION FORM SUBMITTED")
-        print("Form data:", request.form)
-        print("Files:", request.files)
-        print("Session user:", session.get("user"))
-        print("Session role:", session.get("role"))
-        
-        # Get form data
-        part_name = request.form.get("part_name")
+        part_name = request.form.get("part_name", "").strip()
+        inspection_type = request.form.get("inspection_type", "")
+        inspection_result = request.form.get("inspection_result", "PASS")
         file = request.files.get("inspection_file")
-        
-        print(f"Part name: {part_name}")
-        print(f"File: {file}")
-        print(f"Filename: {file.filename if file else 'No file'}")
-
-        if not part_name:
-            flash("Part name is required", "error")
-            return redirect(request.url)
-
+        if not part_name or not inspection_type:
+            flash("Part name and inspection type are required", "error"); return redirect(request.url)
         if not file or file.filename == "":
-            flash("No file selected", "error")
-            return redirect(request.url)
-
-        # Check if file type is allowed
+            flash("Inspection report file is required", "error"); return redirect(request.url)
         if not allowed_file(file.filename):
-            flash(f"File type not allowed! Allowed types: {', '.join(ALLOWED_EXTENSIONS)}", "error")
-            return redirect(request.url)
-
-        # Add to database with file
-        filename = add_part_stage(part_name, "INSPECTION", file)
-        
-        if filename:
-            flash(f"Inspection file '{file.filename}' uploaded successfully!", "success")
-            print(f"File saved successfully: {filename}")
+            flash("File type not allowed.", "error"); return redirect(request.url)
+        extra = {
+            "inspection_type": inspection_type,
+            "inspection_result": inspection_result,
+            "report_file": file.filename,
+        }
+        result = add_part_stage(part_name, "INSPECTION", file, extra)
+        if result:
+            flash(f"Inspection certificate generated for '{part_name}'.", "success")
         else:
             flash("Error uploading file", "error")
-            print("Error uploading file")
-
         return redirect("/inspection_page")
-
     return render_template("add_inspection.html")
 
 @app.route("/inspection_page")
 @login_required
 def inspection_page():
-    records = Part.query.filter_by(stage="INSPECTION").all()
+    records = Part.query.filter_by(stage="INSPECTION").order_by(Part.id.desc()).all()
     return render_template("inspection_page.html", records=records)
 
+
+# ---------------- DIGITAL TWIN (auto-snapshot of all stages) ----------------
+@app.route("/digital_twin/<part_name>")
+@login_required
+def digital_twin(part_name):
+    role = session.get("role")
+    if role not in ["Engineer", "Admin", "SuperAdmin"]:
+        return "Access Denied"
+    records = Part.query.filter_by(part_name=part_name).order_by(Part.id).all()
+    if not records:
+        flash("No records yet for this part.", "error")
+        return redirect("/dashboard")
+    # Build a JSON snapshot of every prior stage.
+    twin = {
+        "part_id": records[0].part_id,
+        "part_name": part_name,
+        "generated_at": str(datetime.datetime.now()),
+        "stages": [
+            {
+                "stage": r.stage,
+                "timestamp": r.timestamp,
+                "performed_by": r.performed_by,
+                "machine_id": r.machine_id,
+                "file_name": r.file_name,
+                "file_hash": r.file_hash,
+                "block_hash": r.hash_value,
+                "previous_hash": r.previous_hash,
+                "metadata": {
+                    "designer_id": r.designer_id,
+                    "version_number": r.version_number,
+                    "material_spec": r.material_spec,
+                    "cad_source_format": r.cad_source_format,
+                    "mesh_resolution": r.mesh_resolution,
+                    "slicer_software": r.slicer_software,
+                    "process_type": r.process_type,
+                    "sensor_temperature": r.sensor_temperature,
+                    "laser_power": r.laser_power,
+                    "melt_pool_status": r.melt_pool_status,
+                    "build_time_minutes": r.build_time_minutes,
+                    "post_operation": r.post_operation,
+                    "operator_id": r.operator_id,
+                    "environment_params": r.environment_params,
+                    "inspection_type": r.inspection_type,
+                    "inspection_result": r.inspection_result,
+                },
+            }
+            for r in records
+        ],
+    }
+    payload = json.dumps(twin, indent=2, default=str)
+    # Persist the twin on the chain as a DIGITAL_TWIN stage.
+    add_part_stage(
+        part_name=part_name,
+        stage="DIGITAL_TWIN",
+        uploaded_file=None,
+        extra={"twin_payload": payload, "machine_id": "DIGITAL-TWIN-ENGINE"},
+    )
+    return render_template("digital_twin.html", twin=twin, payload=payload)
+
+
+# ---------------- RETAIN BACKWARD-COMPAT ROUTE NAMES ----------------
+@app.route("/add_build", methods=["GET", "POST"])
+@login_required
+def add_build():
+    """Deprecated: forwards to the build-prep workflow."""
+    return redirect(url_for("add_build_prep"))
+
+@app.route("/build_page")
+@login_required
+def build_page():
+    return redirect(url_for("build_prep_page"))
 # ---------------- TRACEABILITY ----------------
 @app.route("/traceability/<part_name>")
 @login_required
@@ -648,26 +858,25 @@ def trace_search():
 # ---------------- CHANGE ROLE ----------------
 @app.route("/change_role/<int:user_id>", methods=["POST"])
 @login_required
-@role_required("Super Admin,Admin")
+@role_required("Admin", "SuperAdmin")
 def change_role(user_id):
     user = User.query.get(user_id)
     if not user:
         return "User not found!"
-
     if user.email == "super@system.com":
         return "Cannot modify main admin!"
-
     new_role = request.form.get("role")
     allowed_roles = ["SuperAdmin", "Admin", "Engineer", "Operator", "Inspector"]
-
     if new_role not in allowed_roles:
         return "Invalid role selected!"
+    user.role = new_role
+    db.session.commit()
+    return redirect(url_for("manage_users"))
 
-   
 # ---------------- TOGGLE USER STATUS ----------------
 @app.route("/toggle_user/<int:user_id>")
 @login_required
-@role_required("Super Admin,Admin")
+@role_required("Admin", "SuperAdmin")
 def toggle_user(user_id):
     user = User.query.get(user_id)
     if not user:
@@ -686,19 +895,19 @@ def toggle_user(user_id):
 def download_file(filename):
     upload_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
     file_path = os.path.join(upload_folder, filename)
-    
+
     print(f"Download requested: {filename}")
     print(f"Looking in: {upload_folder}")
     print(f"Full path: {file_path}")
     print(f"Exists: {os.path.exists(file_path)}")
-    
+
     if not os.path.exists(file_path):
         flash(f"File not found: {filename}", "error")
         return f"File not found: {filename}", 404
-    
+
     # Check if file is an image or PDF that can be viewed in browser
     ext = filename.rsplit('.', 1)[1].lower() if '.' in filename else ''
-    
+
     if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'pdf']:
         # For viewable files, display in browser
         return send_from_directory(upload_folder, filename, as_attachment=False)
@@ -712,12 +921,12 @@ def download_file(filename):
 def view_file(filename):
     upload_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
     file_path = os.path.join(upload_folder, filename)
-    
+
     if not os.path.exists(file_path):
         return "File Not Found!", 404
-    
+
     ext = filename.rsplit('.', 1)[1].lower() if '.' in filename else ''
-    
+
     if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']:
         return send_from_directory(upload_folder, filename, mimetype=f'image/{ext if ext != "jpg" else "jpeg"}')
     elif ext == 'pdf':
@@ -737,15 +946,15 @@ def view_file(filename):
 @login_required
 def view_files():
     all_records = Part.query.order_by(Part.timestamp.desc()).all()
-    
+
     parts_dict = {}
     for record in all_records:
         if record.part_name not in parts_dict:
             parts_dict[record.part_name] = []
         parts_dict[record.part_name].append(record)
-    
-    return render_template("view_files.html", 
-                         parts_dict=parts_dict, 
+
+    return render_template("view_files.html",
+                         parts_dict=parts_dict,
                          total_records=len(all_records))
 
 # # ---------------- BLOCKCHAIN LEDGER PAGE ----------------
@@ -756,14 +965,14 @@ def view_files():
 #     try:
 #         records = Part.query.order_by(Part.id).all()
 #         ledger = []
- 
+
 #         # Add a GENESIS block first if there are no records
 #         if not records:
 #             genesis_hash = hashlib.sha256(b"TraceForge Genesis Block").hexdigest()
 #             ledger.append({
 #                 'block_number': 0,
 #                 'timestamp': str(datetime.datetime.now()),
-#                 'data': 'TraceForge Genesis Block — Chain Initialized',
+#                 'data': 'TraceForge Genesis Block â€” Chain Initialized',
 #                 'hash': genesis_hash,
 #                 'previous_hash': '0' * 64,
 #                 'transaction_type': 'GENESIS',
@@ -778,16 +987,16 @@ def view_files():
 #                 else:
 #                     prev = records[i - 1]
 #                     previous_hash = prev.hash_value if prev.hash_value else f"hash_{i}"
- 
+
 #                 current_hash = record.hash_value if record.hash_value else hashlib.sha256(
 #                     f"{record.part_name}{record.stage}{record.timestamp}{previous_hash}".encode()
 #                 ).hexdigest()
- 
+
 #                 # Determine transaction type label
 #                 stage = record.stage.upper() if record.stage else "TRANSACTION"
 #                 if i == 0 and not record.stage:
 #                     stage = "GENESIS"
- 
+
 #                 ledger.append({
 #                     'block_number': i + 1,
 #                     'timestamp': record.timestamp,
@@ -797,21 +1006,21 @@ def view_files():
 #                     'transaction_type': stage,
 #                     'nonce': i * 100
 #                 })
- 
+
 #         # Validate chain integrity
 #         is_valid = True
 #         for i in range(1, len(ledger)):
 #             if ledger[i]['previous_hash'] != ledger[i - 1]['hash']:
 #                 is_valid = False
 #                 break
- 
+
 #         return render_template(
 #             "blockchain.html",
 #             ledger=ledger,
 #             total_blocks=len(ledger),
 #             is_valid=is_valid
 #         )
- 
+
 #     except Exception as e:
 #         print(f"Blockchain error: {e}")
 #         return render_template(
@@ -820,36 +1029,36 @@ def view_files():
 #             total_blocks=0,
 #             is_valid=False
 #         )
- 
+
 # # ---------------- API: VALIDATE BLOCKCHAIN ----------------
 # @app.route("/api/blockchain/validate")
 # @login_required
 # def validate_blockchain():
 #     try:
 #         records = Part.query.order_by(Part.id).all()
- 
+
 #         is_valid = True
 #         for i in range(1, len(records)):
 #             current = records[i]
 #             previous = records[i - 1]
- 
+
 #             # Both must have hash values to validate
 #             if current.hash_value and previous.hash_value:
 #                 # Recompute the expected hash for the current record
 #                 expected_hash = hashlib.sha256(
 #                     f"{current.part_name}{current.stage}{current.performed_by}{current.timestamp}{previous.hash_value}".encode()
 #                 ).hexdigest()
- 
+
 #                 if current.hash_value != expected_hash:
 #                     is_valid = False
 #                     break
- 
+
 #         return jsonify({
 #             'valid': is_valid,
-#             'message': '✅ Blockchain is valid & immutable!' if is_valid else '❌ Blockchain integrity check failed!',
+#             'message': 'âœ… Blockchain is valid & immutable!' if is_valid else 'âŒ Blockchain integrity check failed!',
 #             'total_blocks': len(records)
 #         })
- 
+
 #     except Exception as e:
 #         print(f"Validate blockchain error: {e}")
 #         return jsonify({
@@ -864,7 +1073,7 @@ def blockchain_ledger():
     try:
         print("=" * 50)
         print("Starting blockchain_ledger route")
-        
+
         # Try to query the database
         try:
             records = Part.query.order_by(Part.id).all()
@@ -888,9 +1097,9 @@ def blockchain_ledger():
                 total_blocks=1,
                 is_valid=False
             )
-        
+
         ledger = []
- 
+
         # Add a GENESIS block first if there are no records
         if not records:
             print("No records found, creating genesis block")
@@ -898,7 +1107,7 @@ def blockchain_ledger():
             ledger.append({
                 'block_number': 0,
                 'timestamp': str(datetime.datetime.now()),
-                'data': 'TraceForge Genesis Block — Chain Initialized',
+                'data': 'TraceForge Genesis Block â€” Chain Initialized',
                 'hash': genesis_hash,
                 'previous_hash': '0' * 64,
                 'transaction_type': 'GENESIS',
@@ -909,12 +1118,12 @@ def blockchain_ledger():
             for i, record in enumerate(records):
                 try:
                     print(f"Processing record {i}: ID={getattr(record, 'id', 'N/A')}")
-                    
+
                     # Safely get attributes with defaults
                     part_name = getattr(record, 'part_name', 'Unknown')
                     stage = getattr(record, 'stage', 'Unknown')
                     performed_by = getattr(record, 'performed_by', 'System')
-                    
+
                     # Handle timestamp safely
                     if hasattr(record, 'timestamp') and record.timestamp:
                         if isinstance(record.timestamp, datetime.datetime):
@@ -923,26 +1132,26 @@ def blockchain_ledger():
                             timestamp_str = str(record.timestamp)
                     else:
                         timestamp_str = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                    
+
                     # Safely get previous hash
                     if i == 0:
                         previous_hash = '0' * 64
                     else:
                         prev = records[i - 1]
                         previous_hash = getattr(prev, 'hash_value', f"hash_{i}") or f"hash_{i}"
-                    
+
                     # Get or generate current hash
                     if hasattr(record, 'hash_value') and record.hash_value:
                         current_hash = record.hash_value
                     else:
                         hash_input = f"{part_name}{stage}{timestamp_str}{previous_hash}"
                         current_hash = hashlib.sha256(hash_input.encode()).hexdigest()
-                    
+
                     # Determine transaction type
                     stage_upper = stage.upper() if stage else "TRANSACTION"
                     if i == 0 and not stage:
                         stage_upper = "GENESIS"
-                    
+
                     # Create block data
                     block_data = {
                         'block_number': i + 1,
@@ -955,14 +1164,14 @@ def blockchain_ledger():
                     }
                     ledger.append(block_data)
                     print(f"Added block {i+1}: {stage_upper}")
-                    
+
                 except Exception as record_error:
                     print(f"ERROR processing record {i}: {str(record_error)}")
                     import traceback
                     traceback.print_exc()
                     # Continue with next record
                     continue
- 
+
         # Validate chain integrity
         print("Validating blockchain integrity...")
         is_valid = True
@@ -973,25 +1182,25 @@ def blockchain_ledger():
                 print(f"  Block {i-1} hash: {ledger[i-1]['hash'][:20]}...")
                 is_valid = False
                 break
-        
+
         print(f"Validation result: {is_valid}")
         print(f"Total blocks: {len(ledger)}")
         print("=" * 50)
- 
+
         return render_template(
             "blockchain.html",
             ledger=ledger,
             total_blocks=len(ledger),
             is_valid=is_valid
         )
- 
+
     except Exception as e:
         print("!" * 50)
         print(f"CRITICAL ERROR in blockchain_ledger: {str(e)}")
         import traceback
         traceback.print_exc()
         print("!" * 50)
-        
+
         # Return error page with details
         return render_template(
             "blockchain.html",
@@ -1008,36 +1217,36 @@ def blockchain_ledger():
             is_valid=False
         ), 500
 
- 
+
 # ---------------- API: VALIDATE BLOCKCHAIN ----------------
 @app.route("/api/blockchain/validate")
 @login_required
 def validate_blockchain():
     try:
         records = Part.query.order_by(Part.id).all()
- 
+
         is_valid = True
         for i in range(1, len(records)):
             current = records[i]
             previous = records[i - 1]
- 
+
             # Both must have hash values to validate
             if current.hash_value and previous.hash_value:
                 # Recompute the expected hash for the current record
                 expected_hash = hashlib.sha256(
                     f"{current.part_name}{current.stage}{current.performed_by}{current.timestamp}{previous.hash_value}".encode()
                 ).hexdigest()
- 
+
                 if current.hash_value != expected_hash:
                     is_valid = False
                     break
- 
+
         return jsonify({
             'valid': is_valid,
-            'message': '✅ Blockchain is valid & immutable!' if is_valid else '❌ Blockchain integrity check failed!',
+            'message': 'âœ… Blockchain is valid & immutable!' if is_valid else 'âŒ Blockchain integrity check failed!',
             'total_blocks': len(records)
         })
- 
+
     except Exception as e:
         print(f"Validate blockchain error: {e}")
         return jsonify({
@@ -1067,10 +1276,10 @@ if __name__ == "__main__":
             )
             db.session.add(admin)
             db.session.commit()
-            print("✅ SuperAdmin created")
-        
-        print(f"✅ Upload folder: {os.path.abspath(UPLOAD_FOLDER)}")
-        print(f"✅ Allowed extensions: {ALLOWED_EXTENSIONS}")
+            print("âœ… SuperAdmin created")
+
+        print(f"âœ… Upload folder: {os.path.abspath(UPLOAD_FOLDER)}")
+        print(f"âœ… Allowed extensions: {ALLOWED_EXTENSIONS}")
 
     # START SERVER
     app.run(debug=True, host='0.0.0.0', port=5000)

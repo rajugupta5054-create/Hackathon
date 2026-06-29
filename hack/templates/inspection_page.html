@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1039,46 +1039,34 @@
             </div>
         </div>
 
-        <!-- Stats Cards -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-info">
                     <h3>Total Inspections</h3>
-                    <div class="stat-number" id="totalFiles">0</div>
+                    <div class="stat-number">{{ records|length }}</div>
                 </div>
-                <div class="stat-icon">
-                    <i class="fas fa-clipboard-list"></i>
-                </div>
+                <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
             </div>
-            
             <div class="stat-card">
                 <div class="stat-info">
                     <h3>Passed</h3>
-                    <div class="stat-number" id="passedCount">0</div>
+                    <div class="stat-number">{{ records|selectattr('inspection_result','equalto','PASS')|list|length }}</div>
                 </div>
-                <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
-                </div>
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
             </div>
-            
             <div class="stat-card">
                 <div class="stat-info">
                     <h3>Failed</h3>
-                    <div class="stat-number" id="failedCount">0</div>
+                    <div class="stat-number">{{ records|selectattr('inspection_result','equalto','FAIL')|list|length }}</div>
                 </div>
-                <div class="stat-icon">
-                    <i class="fas fa-times-circle"></i>
-                </div>
+                <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
             </div>
-            
             <div class="stat-card">
                 <div class="stat-info">
-                    <h3>Pending</h3>
-                    <div class="stat-number" id="pendingCount">0</div>
+                    <h3>Conditional</h3>
+                    <div class="stat-number">{{ records|selectattr('inspection_result','equalto','CONDITIONAL')|list|length }}</div>
                 </div>
-                <div class="stat-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
+                <div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div>
             </div>
         </div>
 
@@ -1105,20 +1093,33 @@
                 </button>
             </div>
 
-            <div id="tableWrapper" style="display: none;">
+            <div id="tableWrapper">
                 <table>
                     <thead>
                         <tr>
-                            <th>Part Name</th>
-                            <th>File</th>
-                            <th>Status</th>
+                            <th>Part</th>
+                            <th>Technique</th>
+                            <th>Result</th>
+                            <th>Report</th>
                             <th>Inspector</th>
                             <th>Date</th>
-                            <th>Actions</th>
+                            <th>Block Hash</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBody">
-                        <!-- Dynamic rows will be added here -->
+                    <tbody>
+                    {% for r in records %}
+                        <tr>
+                            <td><a href="/traceability/{{ r.part_name }}" style="color:#10b981;font-weight:600;">{{ r.part_name }}</a></td>
+                            <td><span class="status-badge in-progress">{{ r.inspection_type or "-" }}</span></td>
+                            <td><span class="status-badge {{ 'passed' if r.inspection_result == 'PASS' else ('failed' if r.inspection_result == 'FAIL' else 'pending') }}">{{ r.inspection_result or 'Pending' }}</span></td>
+                            <td>{% if r.file_name %}<a href="/view/{{ r.file_name }}">{{ r.file_name[:18] }}..</a>{% else %}-{% endif %}</td>
+                            <td>{{ r.performed_by }}</td>
+                            <td>{{ r.timestamp }}</td>
+                            <td style="font-family:monospace;color:#92400e;font-size:12px;">{{ (r.hash_value or "")[:14] }}…</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="7" style="text-align:center;padding:30px;color:#94a3b8;">No inspection reports yet — add the first one above.</td></tr>
+                    {% endfor %}
                     </tbody>
                 </table>
             </div>
@@ -1143,76 +1144,49 @@
                 </h3>
                 <button class="modal-close" onclick="closeAddInspectionModal()">&times;</button>
             </div>
-            <div class="modal-body">
-                <form id="addInspectionForm">
+            <form action="/add_inspection" method="POST" enctype="multipart/form-data" id="addInspectionForm">
+                <div class="modal-body">
                     <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-tag"></i>
-                            Part Name *
-                        </label>
-                        <input type="text" id="partName" class="form-control" placeholder="Enter part name" required>
+                        <label class="form-label"><i class="fas fa-tag"></i> Part Name *</label>
+                        <input type="text" name="part_name" class="form-control" placeholder="Enter part name" required>
                     </div>
-                    
                     <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-file"></i>
-                            Inspection File *
-                        </label>
+                        <label class="form-label"><i class="fas fa-microscope"></i> Inspection Technique *</label>
+                        <select name="inspection_type" class="form-control" required>
+                            <option>CT Scanning</option>
+                            <option>Optical Scanning</option>
+                            <option>Dimensional Measurement (CMM)</option>
+                            <option>Mechanical Testing</option>
+                            <option>Surface Roughness</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-clipboard-check"></i> Result *</label>
+                        <select name="inspection_result" class="form-control" required>
+                            <option value="PASS">PASS</option>
+                            <option value="CONDITIONAL">CONDITIONAL</option>
+                            <option value="FAIL">FAIL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-file"></i> Inspection Report File *</label>
                         <div class="file-upload" onclick="document.getElementById('fileInput').click()">
                             <i class="fas fa-cloud-upload-alt"></i>
                             <p id="uploadText">Click to upload or drag and drop</p>
-                            <small>Supported formats: .pdf, .xlsx, .csv, .txt (Max 50MB)</small>
-                            <input type="file" id="fileInput" style="display: none;" accept=".pdf,.xlsx,.csv,.txt,.doc,.docx" onchange="updateFileName(this)" required>
+                            <small>Supported: .pdf, .png, .jpg, .csv, .txt, .json</small>
+                            <input type="file" id="fileInput" name="inspection_file" style="display:none;" accept=".pdf,.png,.jpg,.jpeg,.csv,.txt,.json" onchange="updateFileName(this)" required>
                         </div>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-clipboard-check"></i>
-                            Inspection Status *
-                        </label>
-                        <select id="inspectionStatus" class="form-control" required>
-                            <option value="">Select Status</option>
-                            <option value="Pending">Pending</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Passed">Passed</option>
-                            <option value="Failed">Failed</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-star"></i>
-                            Quality Rating
-                        </label>
-                        <select id="qualityRating" class="form-control">
-                            <option value="5">Excellent (5/5)</option>
-                            <option value="4">Good (4/5)</option>
-                            <option value="3">Average (3/5)</option>
-                            <option value="2">Poor (2/5)</option>
-                            <option value="1">Critical (1/5)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">
-                            <i class="fas fa-file-signature"></i>
-                            Inspection Notes
-                        </label>
-                        <textarea id="inspectionNotes" class="form-control" rows="3" placeholder="Enter inspection notes and findings"></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeAddInspectionModal()">
-                    <i class="fas fa-times"></i>
-                    Cancel
-                </button>
-                <button type="button" class="btn btn-primary" onclick="uploadInspectionFile()">
-                    <i class="fas fa-upload"></i>
-                    Upload Report
-                </button>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddInspectionModal()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-certificate"></i> Issue Certificate
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1722,6 +1696,20 @@ This is a simulated download. In production, this would be the actual file.`;
         window.onload = function() {
             initializePage();
         };
+
+        const userProfile = document.getElementById('userProfile');
+        const logoutDropdown = document.getElementById('logoutDropdown');
+        if (userProfile) {
+            userProfile.addEventListener('click', function(e) {
+                e.stopPropagation();
+                logoutDropdown.classList.toggle('show');
+            });
+            document.addEventListener('click', function(e) {
+                if (!userProfile.contains(e.target)) logoutDropdown.classList.remove('show');
+            });
+        }
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) logoutBtn.addEventListener('click', function() { window.location.href = '/logout'; });
     </script>
 </body>
 </html>

@@ -1140,41 +1140,30 @@
       <div class="stat-card">
         <div class="stat-info">
           <h3>Active Users</h3>
-          <div class="stat-number">11</div>
+          <div class="stat-number">{{ active_users }}</div>
         </div>
-        <div class="stat-icon">
-          <i class="fas fa-users"></i>
-        </div>
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
       </div>
-      
       <div class="stat-card">
         <div class="stat-info">
-          <h3>CAD Projects</h3>
-          <div class="stat-number">5</div>
+          <h3>CAD Designs</h3>
+          <div class="stat-number">{{ cad_count }}</div>
         </div>
-        <div class="stat-icon">
-          <i class="fas fa-cube"></i>
-        </div>
+        <div class="stat-icon"><i class="fas fa-cube"></i></div>
       </div>
-      
       <div class="stat-card">
         <div class="stat-info">
           <h3>Builds Completed</h3>
-          <div class="stat-number">4</div>
+          <div class="stat-number">{{ build_count }}</div>
         </div>
-        <div class="stat-icon">
-          <i class="fas fa-hammer"></i>
-        </div>
+        <div class="stat-icon"><i class="fas fa-hammer"></i></div>
       </div>
-      
       <div class="stat-card">
         <div class="stat-info">
           <h3>Inspections</h3>
-          <div class="stat-number">3</div>
+          <div class="stat-number">{{ inspection_count }}</div>
         </div>
-        <div class="stat-icon">
-          <i class="fas fa-clipboard-check"></i>
-        </div>
+        <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
       </div>
     </div>
 
@@ -1228,19 +1217,38 @@
       </div>
       {% endif %}
 
-      <!-- Build Module - Operator Only -->
-      {% if role in ['Operator', 'Admin', 'SuperAdmin'] %}
+      <!-- Build Prep Module - Engineer/Operator -->
+      {% if role in ['Engineer', 'Admin', 'SuperAdmin'] %}
       <div class="module-card">
-        <div class="module-icon">
-          <i class="fas fa-industry"></i>
-        </div>
-        <h3 class="module-title">Build Module</h3>
-        <p class="module-description">Manage manufacturing processes, assembly instructions, and production.</p>
+        <div class="module-icon"><i class="fas fa-cubes-stacked"></i></div>
+        <h3 class="module-title">Build Preparation</h3>
+        <p class="module-description">Convert CAD to STL/AMF/3MF, set mesh resolution, slice and generate G-code for the 3D printer.</p>
         <div class="module-footer">
           <span class="module-status status-active">Active</span>
-          <a href="/build_page" class="go-btn">
-            Access Module <i class="fas fa-arrow-right"></i>
-          </a>
+          <a href="/build_prep_page" class="go-btn">Access Module <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Manufacturing Module - Operator Only -->
+      {% if role in ['Operator', 'Admin', 'SuperAdmin'] %}
+      <div class="module-card">
+        <div class="module-icon"><i class="fas fa-industry"></i></div>
+        <h3 class="module-title">Manufacturing</h3>
+        <p class="module-description">Log machine parameters, sensor data (temperature, laser power, melt-pool) and build time. AES-encrypted at gateway.</p>
+        <div class="module-footer">
+          <span class="module-status status-active">Active</span>
+          <a href="/manufacturing_page" class="go-btn">Access Module <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div class="module-icon"><i class="fas fa-fire"></i></div>
+        <h3 class="module-title">Post-Processing</h3>
+        <p class="module-description">Record heat treatment, support removal, surface finishing operations with operator ID and environment parameters.</p>
+        <div class="module-footer">
+          <span class="module-status status-active">Active</span>
+          <a href="/post_processing_page" class="go-btn">Access Module <i class="fas fa-arrow-right"></i></a>
         </div>
       </div>
       {% endif %}
@@ -1595,18 +1603,9 @@
 
     function logout() {
       const confirmBtn = document.querySelector('#logoutModal .modal-btn.confirm');
-      const originalContent = confirmBtn.innerHTML;
       confirmBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Logging out...';
       confirmBtn.disabled = true;
-      
-      setTimeout(() => {
-        sessionStorage.removeItem('user');
-        localStorage.removeItem('user');
-        showLogoutMessage();
-        setTimeout(() => {
-          window.location.href = '/login';
-        }, 1000);
-      }, 1500);
+      setTimeout(() => { window.location.href = '/logout'; }, 1000);
     }
 
     function showLogoutMessage() {

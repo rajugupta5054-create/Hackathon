@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TraceForge — Manufacturing Records</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b}
+  .header{background:#fff;border-bottom:1px solid #eef2f6;padding:0 30px;height:72px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .logo{font-size:22px;font-weight:700;background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .nav a{padding:8px 14px;color:#64748b;text-decoration:none;font-size:14px;font-weight:500;border-radius:6px}
+  .nav a:hover{background:#f1f5f9;color:#f97316}
+  .main{max-width:1400px;margin:32px auto;padding:0 30px}
+  .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+  .page-header h1{font-size:26px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:12px}
+  .page-header h1 i{background:#fff7ed;color:#f97316;padding:10px;border-radius:12px;font-size:24px}
+  .btn{padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:all .2s}
+  .btn-primary{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;box-shadow:0 4px 14px rgba(249,115,22,.25)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(249,115,22,.3)}
+  .btn-secondary{background:#fff;color:#64748b;border:1.5px solid #e2e8f0}
+  .btn-secondary:hover{border-color:#f97316;color:#f97316}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+  .stat{background:#fff;padding:22px;border-radius:16px;border:1px solid #eef2f6;display:flex;align-items:center;justify-content:space-between}
+  .stat-num{font-size:28px;font-weight:700;color:#0f172a}
+  .stat-label{font-size:13px;color:#64748b;margin-bottom:6px}
+  .stat-icon{width:50px;height:50px;background:#fff7ed;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#f97316;font-size:22px}
+  .table-card{background:#fff;border-radius:20px;border:1px solid #eef2f6;overflow:hidden;margin-bottom:30px}
+  .table-card-header{padding:20px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eef2f6}
+  .table-card-header h2{font-size:16px;font-weight:600;color:#0f172a;display:flex;align-items:center;gap:8px}
+  .table-card-header h2 i{color:#f97316}
+  table{width:100%;border-collapse:collapse}
+  th{padding:14px 20px;background:#f8fafc;color:#64748b;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:1px solid #e2e8f0}
+  td{padding:16px 20px;border-bottom:1px solid #f1f5f9;font-size:14px;color:#1e293b}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafafa}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+  .pill-orange{background:#fff7ed;color:#c2410c}
+  .hash{font-family:monospace;color:#92400e;font-size:11px}
+  .link-btn{color:#f97316;text-decoration:none;font-weight:600}
+  .link-btn:hover{text-decoration:underline}
+  .empty{text-align:center;padding:60px 20px;color:#94a3b8}
+  .empty i{font-size:56px;color:#fed7aa;margin-bottom:16px}
+  .empty h3{font-size:17px;color:#475569;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo"><i class="fas fa-industry" style="margin-right:8px;"></i>TraceForge</div>
+  <nav class="nav">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/manufacturing_page">Manufacturing</a>
+    <a href="/trace_search">Traceability</a>
+    <a href="/blockchain_ledger">Blockchain</a>
+  </nav>
+  <a href="/logout" class="btn btn-secondary"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</header>
+
+<main class="main">
+  <div class="page-header">
+    <h1><i class="fas fa-industry"></i> Additive Manufacturing Records</h1>
+    <a href="/add_manufacturing" class="btn btn-primary"><i class="fas fa-plus"></i> New Build Log</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div><div class="stat-label">Total Builds</div><div class="stat-num">{{ records|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-industry"></i></div>
+    </div>
+    <div class="stat">
+      <div><div class="stat-label">Unique Parts</div><div class="stat-num">{{ records|map(attribute='part_name')|unique|list|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-cube"></i></div>
+    </div>
+    <div class="stat">
+      <div><div class="stat-label">Process Types</div><div class="stat-num">{{ records|map(attribute='process_type')|select|unique|list|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-cogs"></i></div>
+    </div>
+    <div class="stat">
+      <div><div class="stat-label">Machines Used</div><div class="stat-num">{{ records|map(attribute='machine_id')|select|unique|list|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-robot"></i></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header">
+      <h2><i class="fas fa-list"></i> Build Logs</h2>
+      <a href="/dashboard" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    {% if records %}
+    <table>
+      <thead><tr>
+        <th>#</th><th>Part</th><th>Machine</th><th>Process</th>
+        <th>Temp °C</th><th>Laser W</th><th>Melt-Pool</th><th>Build min</th>
+        <th>Sensor Log</th><th>Block Hash</th><th>Timestamp</th>
+      </tr></thead>
+      <tbody>
+      {% for r in records %}
+        <tr>
+          <td>{{ r.block_index or r.id }}</td>
+          <td><a href="/traceability/{{ r.part_name }}" class="link-btn">{{ r.part_name }}</a></td>
+          <td><span class="pill pill-orange">{{ r.machine_id or '-' }}</span></td>
+          <td>{{ r.process_type or '-' }}</td>
+          <td>{{ r.sensor_temperature or '-' }}</td>
+          <td>{{ r.laser_power or '-' }}</td>
+          <td>{{ r.melt_pool_status or '-' }}</td>
+          <td>{{ r.build_time_minutes or '-' }}</td>
+          <td>{% if r.file_name %}<a href="/view/{{ r.file_name }}" style="color:#0ea5e9;font-size:12px;">{{ r.file_name[:16] }}..</a>{% else %}-{% endif %}</td>
+          <td class="hash">{{ (r.hash_value or '')[:14] }}…</td>
+          <td style="font-size:12px;color:#64748b;">{{ r.timestamp }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      <i class="fas fa-industry"></i>
+      <h3>No Manufacturing Records Yet</h3>
+      <p>Start by logging your first build.</p>
+      <a href="/add_manufacturing" class="btn btn-primary" style="margin-top:16px;"><i class="fas fa-plus"></i> New Build Log</a>
+    </div>
+    {% endif %}
+  </div>
+</main>
+</body>
+</html>

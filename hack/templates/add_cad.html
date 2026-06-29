@@ -1,16 +1,81 @@
-<h2>Add CAD Part</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Design Stage &mdash; CAD Creation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  body { font-family:'Segoe UI',sans-serif; background:#0f172a; color:#e2e8f0; margin:0; }
+  .wrap { max-width:780px; margin:40px auto; padding:30px; background:#1e293b; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  h2 { color:#60a5fa; border-bottom:2px solid #60a5fa; padding-bottom:10px; margin-bottom:6px; }
+  .subtitle { color:#94a3b8; font-size:13px; margin-bottom:20px; }
+  label { display:block; margin:14px 0 5px; color:#cbd5e1; font-size:14px; }
+  input, select { width:100%; padding:10px; border:1px solid #334155; border-radius:6px; background:#0f172a; color:#e2e8f0; box-sizing:border-box; font-size:14px; }
+  input:focus, select:focus { outline:none; border-color:#60a5fa; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  .btn { background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border:0; padding:12px 24px; border-radius:8px; cursor:pointer; font-size:15px; margin-top:20px; display:inline-flex; align-items:center; gap:8px; }
+  .btn:hover { opacity:.9; }
+  .info { background:#1e3a5f; color:#bae6fd; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-size:13px; line-height:1.6; }
+  .section-title { color:#60a5fa; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin:22px 0 4px; border-top:1px solid #334155; padding-top:16px; }
+  a.back { color:#94a3b8; text-decoration:none; display:inline-block; margin-top:18px; font-size:14px; }
+  .file-note { font-size:12px; color:#64748b; margin-top:4px; }
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+  .flash { padding:10px 16px; border-radius:6px; margin-bottom:16px; font-size:14px; }
+  .flash.success { background:#14532d; color:#bbf7d0; }
+  .flash.error { background:#7f1d1d; color:#fecaca; }
+  {% endif %}{% endwith %}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2><i class="fas fa-drafting-compass"></i> Design Stage &mdash; CAD Creation</h2>
+  <p class="subtitle">Stage 1 of 6 &mdash; Engineer creates the 3D model, generates metadata, and seals the CAD file hash to the blockchain.</p>
 
-<form method="POST" enctype="multipart/form-data">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="flash {{ category }}"><i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i> {{ message }}</div>
+  {% endfor %}
+  {% endwith %}
 
-    Part Name:
-    <input type="text" name="part_name" required><br><br>
+  <div class="info">
+    <i class="fas fa-circle-info"></i>
+    <strong>Workflow:</strong> Upload the CAD file &rarr; SHA-256 hash is computed &rarr; Design metadata + hash are written to the blockchain as Block #1 of this part's digital thread.
+  </div>
 
-    Upload CAD File:
-    <input type="file" name="CADfile" required><br><br>
+  <form method="POST" enctype="multipart/form-data">
 
-    <button type="submit">Submit</button>
+    <p class="section-title"><i class="fas fa-cube"></i> Part Identity</p>
+    <label>Part Name <span style="color:#f87171">*</span></label>
+    <input type="text" name="part_name" required placeholder="e.g. Bracket-A12, Engine-Block-V3">
 
-</form>
+    <p class="section-title"><i class="fas fa-user-pen"></i> Design Metadata</p>
+    <div class="row3">
+      <div>
+        <label>Designer ID</label>
+        <input type="text" name="designer_id" placeholder="e.g. ENG-1042">
+      </div>
+      <div>
+        <label>Version Number</label>
+        <input type="text" name="version_number" placeholder="e.g. v1.0" value="v1.0">
+      </div>
+      <div>
+        <label>Material Specification</label>
+        <input type="text" name="material_spec" placeholder="e.g. Ti-6Al-4V, 316L SS">
+      </div>
+    </div>
 
-<br>
-<a href="/cad_page">Back</a>
+    <p class="section-title"><i class="fas fa-file-code"></i> CAD File</p>
+    <label>Upload CAD File <span style="color:#f87171">*</span></label>
+    <input type="file" name="cad_file" required accept=".stl,.step,.stp,.iges,.igs,.obj,.3mf,.dwg,.dxf,.sldprt,.fcstd">
+    <p class="file-note">Supported formats: STL, STEP/STP, IGES, OBJ, 3MF, DWG, DXF, SLDPRT, FreeCAD</p>
+
+    <button class="btn" type="submit">
+      <i class="fas fa-link"></i> Seal Design to Blockchain
+    </button>
+  </form>
+
+  <a class="back" href="/cad_page">&larr; Back to CAD Module</a>
+</div>
+</body>
+</html>

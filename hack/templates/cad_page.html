@@ -977,6 +977,7 @@
 
     
 
+    <main class="main-content">
         <!-- Page Header -->
         <div class="page-header">
             <h1>
@@ -1393,9 +1394,22 @@
         link.addEventListener('click', function(e) {
             const fileName = this.getAttribute('href').split('/').pop();
             console.log('Downloading file:', fileName);
-            // You can track downloads here
         });
     });
+
+    const userProfile = document.getElementById('userProfile');
+    const logoutDropdown = document.getElementById('logoutDropdown');
+    if (userProfile) {
+        userProfile.addEventListener('click', function(e) {
+            e.stopPropagation();
+            logoutDropdown.classList.toggle('show');
+        });
+        document.addEventListener('click', function(e) {
+            if (!userProfile.contains(e.target)) logoutDropdown.classList.remove('show');
+        });
+    }
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) logoutBtn.addEventListener('click', function() { window.location.href = '/logout'; });
 </script>
 </body>
 </html>

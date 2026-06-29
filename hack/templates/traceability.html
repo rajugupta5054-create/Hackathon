@@ -764,7 +764,13 @@
                     Dashboard
                 </a>
             </div>
-            
+            <div class="footer-right">
+                {% if records %}
+                <a href="/digital_twin/{{ records[0].part_name }}" class="btn btn-primary">
+                    <i class="fas fa-clone"></i>
+                    Generate Digital Twin
+                </a>
+                {% endif %}
             </div>
         </div>
     </main>

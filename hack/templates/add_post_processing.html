@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Post-Processing Record</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  body { font-family:'Segoe UI',sans-serif; background:#0f172a; color:#e2e8f0; margin:0; }
+  .wrap { max-width:780px; margin:40px auto; padding:30px; background:#1e293b; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  h2 { color:#a3e635; border-bottom:2px solid #a3e635; padding-bottom:10px; margin-bottom:6px; }
+  .subtitle { color:#94a3b8; font-size:13px; margin-bottom:20px; }
+  label { display:block; margin:14px 0 5px; color:#cbd5e1; font-size:14px; }
+  input, select, textarea { width:100%; padding:10px; border:1px solid #334155; border-radius:6px; background:#0f172a; color:#e2e8f0; box-sizing:border-box; font-size:14px; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:#a3e635; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .btn { background:linear-gradient(135deg,#65a30d,#16a34a); color:#fff; border:0; padding:12px 24px; border-radius:8px; cursor:pointer; font-size:15px; margin-top:20px; display:inline-flex; align-items:center; gap:8px; }
+  .btn:hover { opacity:.9; }
+  .info { background:#1a2e05; color:#d9f99d; padding:12px 16px; border-radius:8px; margin-bottom:20px; font-size:13px; line-height:1.7; }
+  .info b { color:#bef264; }
+  .section-title { color:#a3e635; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin:22px 0 4px; border-top:1px solid #334155; padding-top:16px; }
+  a.back { color:#94a3b8; text-decoration:none; display:inline-block; margin-top:18px; font-size:14px; }
+  .flash { padding:10px 16px; border-radius:6px; margin-bottom:16px; font-size:14px; }
+  .flash.success { background:#14532d; color:#bbf7d0; }
+  .flash.error { background:#7f1d1d; color:#fecaca; }
+  .file-note { font-size:12px; color:#64748b; margin-top:4px; }
+  .op-examples { font-size:12px; color:#64748b; margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2><i class="fas fa-fire"></i> Post-Processing Record</h2>
+  <p class="subtitle">Stage 4 of 6 — Record every post-build operation. All records are SHA-256 hashed and a blockchain entry is created for tamper-evident traceability.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="flash {{ category }}"><i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i> {{ message }}</div>
+  {% endfor %}
+  {% endwith %}
+
+  <div class="info">
+    <i class="fas fa-circle-check"></i>
+    <b>Operations covered:</b> Heat Treatment · Support Removal · Surface Finishing · HIP (Hot Isostatic Pressing) · Machining · Coating<br>
+    <i class="fas fa-shield-halved"></i> <b>Security:</b> All records are hashed → Blockchain entry created → Immutable post-processing trace record generated.
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+
+    <p class="section-title"><i class="fas fa-cube"></i> Part Identity</p>
+    <label>Part Name <span style="color:#f87171">*</span></label>
+    <input type="text" name="part_name" required placeholder="e.g. Bracket-A12">
+
+    <p class="section-title"><i class="fas fa-wrench"></i> Operation Details</p>
+    <label>Post-Process Operation <span style="color:#f87171">*</span></label>
+    <select name="post_operation" required>
+      <option value="">— Select Operation —</option>
+      <option value="Heat Treatment">Heat Treatment</option>
+      <option value="Support Removal">Support Removal</option>
+      <option value="Surface Finishing">Surface Finishing</option>
+      <option value="HIP - Hot Isostatic Pressing">HIP — Hot Isostatic Pressing</option>
+      <option value="CNC Machining">CNC Machining</option>
+      <option value="Sandblasting / Tumbling">Sandblasting / Tumbling</option>
+      <option value="Coating / Anodizing">Coating / Anodizing</option>
+      <option value="Inspection Prep">Inspection Prep</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Operator ID</label>
+        <input type="text" name="operator_id" placeholder="e.g. OP-1042">
+      </div>
+      <div>
+        <label>Machine ID (if applicable)</label>
+        <input type="text" name="machine_id" placeholder="e.g. HT-FURNACE-02">
+      </div>
+    </div>
+
+    <p class="section-title"><i class="fas fa-temperature-half"></i> Environment Parameters</p>
+    <label>Temperature / Humidity / Pressure</label>
+    <input type="text" name="environment_params" placeholder="e.g. 600°C for 2h, 22°C ambient, 45% RH">
+
+    <p class="section-title"><i class="fas fa-file-image"></i> Evidence File</p>
+    <label>Upload Evidence (photo / report / log) <span style="color:#f87171">*</span></label>
+    <input type="file" name="post_file" required accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.json,.docx">
+    <p class="file-note">Accepted: .pdf, .png, .jpg, .txt, .csv, .json, .docx</p>
+
+    <button class="btn" type="submit">
+      <i class="fas fa-lock"></i> Seal Post-Processing Record
+    </button>
+  </form>
+
+  <a class="back" href="/post_processing_page">&larr; Back to Post-Processing Records</a>
+</div>
+</body>
+</html>

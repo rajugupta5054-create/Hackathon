@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TraceForge — Build Preparation Records</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b}
+  .header{background:#fff;border-bottom:1px solid #eef2f6;padding:0 30px;height:72px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .logo{font-size:22px;font-weight:700;background:linear-gradient(135deg,#0ea5e9,#2563eb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .nav a{padding:8px 14px;color:#64748b;text-decoration:none;font-size:14px;font-weight:500;border-radius:6px}
+  .nav a:hover{background:#f1f5f9;color:#0ea5e9}
+  .main{max-width:1400px;margin:32px auto;padding:0 30px}
+  .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+  .page-header h1{font-size:26px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:12px}
+  .page-header h1 i{background:#e0f2fe;color:#0ea5e9;padding:10px;border-radius:12px;font-size:24px}
+  .btn{padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:all .2s}
+  .btn-primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 4px 14px rgba(14,165,233,.25)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-secondary{background:#fff;color:#64748b;border:1.5px solid #e2e8f0}
+  .btn-secondary:hover{border-color:#0ea5e9;color:#0ea5e9}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+  .stat{background:#fff;padding:22px;border-radius:16px;border:1px solid #eef2f6;display:flex;align-items:center;justify-content:space-between}
+  .stat-num{font-size:28px;font-weight:700;color:#0f172a}
+  .stat-label{font-size:13px;color:#64748b;margin-bottom:6px}
+  .stat-icon{width:50px;height:50px;background:#e0f2fe;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#0ea5e9;font-size:22px}
+  .table-card{background:#fff;border-radius:20px;border:1px solid #eef2f6;overflow:hidden}
+  .table-card-header{padding:20px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eef2f6}
+  .table-card-header h2{font-size:16px;font-weight:600;color:#0f172a;display:flex;align-items:center;gap:8px}
+  .table-card-header h2 i{color:#0ea5e9}
+  table{width:100%;border-collapse:collapse}
+  th{padding:14px 20px;background:#f8fafc;color:#64748b;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:1px solid #e2e8f0}
+  td{padding:16px 20px;border-bottom:1px solid #f1f5f9;font-size:14px}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafafa}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;background:#e0f2fe;color:#075985}
+  .pill-res{background:#fef9c3;color:#854d0e}
+  .hash{font-family:monospace;color:#92400e;font-size:11px}
+  .link-btn{color:#0ea5e9;text-decoration:none;font-weight:600}
+  .link-btn:hover{text-decoration:underline}
+  .empty{text-align:center;padding:60px 20px;color:#94a3b8}
+  .empty i{font-size:56px;color:#bae6fd;margin-bottom:16px}
+  .empty h3{font-size:17px;color:#475569;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo"><i class="fas fa-cubes-stacked" style="margin-right:8px;"></i>TraceForge</div>
+  <nav class="nav">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/cad_page">CAD</a>
+    <a href="/build_prep_page">Build Prep</a>
+    <a href="/manufacturing_page">Manufacturing</a>
+    <a href="/trace_search">Traceability</a>
+  </nav>
+  <a href="/logout" class="btn btn-secondary"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</header>
+
+<main class="main">
+  <div class="page-header">
+    <h1><i class="fas fa-cubes-stacked"></i> Build Preparation Records</h1>
+    <a href="/add_build_prep" class="btn btn-primary"><i class="fas fa-plus"></i> New Build-Prep</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div><div class="stat-label">Total Records</div><div class="stat-num">{{ records|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-cubes-stacked"></i></div>
+    </div>
+    <div class="stat">
+      <div><div class="stat-label">Unique Parts</div><div class="stat-num">{{ records|map(attribute='part_name')|unique|list|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-cube"></i></div>
+    </div>
+    <div class="stat">
+      <div><div class="stat-label">STL Files</div><div class="stat-num">{{ records|selectattr('cad_source_format','equalto','STL')|list|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-file-code"></i></div>
+    </div>
+    <div class="stat">
+      <div><div class="stat-label">Fine Resolution</div><div class="stat-num">{{ records|selectattr('mesh_resolution','equalto','fine')|list|length }}</div></div>
+      <div class="stat-icon"><i class="fas fa-sliders"></i></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header">
+      <h2><i class="fas fa-list"></i> Mesh & Slicing Records</h2>
+      <a href="/dashboard" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    {% if records %}
+    <table>
+      <thead><tr>
+        <th>#</th><th>Part</th><th>Format</th><th>Resolution</th>
+        <th>Slicer</th><th>G-Code / Mesh File</th><th>Block Hash</th><th>Timestamp</th>
+      </tr></thead>
+      <tbody>
+      {% for r in records %}
+        <tr>
+          <td>{{ r.block_index or r.id }}</td>
+          <td><a href="/traceability/{{ r.part_name }}" class="link-btn">{{ r.part_name }}</a></td>
+          <td><span class="pill">{{ r.cad_source_format or '-' }}</span></td>
+          <td><span class="pill pill-res">{{ r.mesh_resolution or '-' }}</span></td>
+          <td>{{ r.slicer_software or '-' }}</td>
+          <td>{% if r.file_name %}<a href="/view/{{ r.file_name }}" style="color:#0ea5e9;font-size:12px;">{{ r.file_name[:18] }}..</a>{% else %}-{% endif %}</td>
+          <td class="hash">{{ (r.hash_value or '')[:16] }}…</td>
+          <td style="font-size:12px;color:#64748b;">{{ r.timestamp }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      <i class="fas fa-cubes-stacked"></i>
+      <h3>No Build-Prep Records Yet</h3>
+      <p>Start by converting your first CAD model to a printable mesh.</p>
+      <a href="/add_build_prep" class="btn btn-primary" style="margin-top:16px;"><i class="fas fa-plus"></i> New Build-Prep</a>
+    </div>
+    {% endif %}
+  </div>
+</main>
+</body>
+</html>
