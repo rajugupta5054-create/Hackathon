@@ -623,6 +623,15 @@
             transform: translateY(-2px);
         }
 
+        .action-btn.edit {
+            background: #0ea5e9;
+        }
+
+        .action-btn.edit:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+
         /* Image Modal */
         .modal {
             display: none;
@@ -985,6 +994,11 @@
                                                 <i class="fas fa-download"></i>
                                             </a>
                                         {% endif %}
+
+                                        <!-- Edit button -->
+                                        <a href="/edit_trace/{{ record.id }}" class="action-btn edit" title="Edit File">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
                                         
                                         <!-- Traceability button -->
                                         <a href="/traceability/{{ record.part_name }}" class="action-btn view" title="View Traceability">

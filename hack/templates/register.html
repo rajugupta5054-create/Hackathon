@@ -606,6 +606,18 @@
             </div>
           </div>
 
+          <!-- Phone Field -->
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-phone"></i>
+              PHONE NUMBER
+            </label>
+            <div class="input-wrapper">
+              <i class="fas fa-phone input-icon"></i>
+              <input type="tel" class="form-control" name="phone" placeholder="Enter 10-digit mobile number" required pattern="[0-9]{10}" maxlength="10">
+            </div>
+          </div>
+
           <!-- Password Field with Strength Meter -->
           <div class="form-group">
             <label class="form-label">
@@ -783,27 +795,7 @@
       selectRole('Admin');
     };
 
-    // Form submission
-    document.getElementById('createUserForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      
-      // Get form data
-      const formData = {
-        name: document.querySelector('input[name="name"]').value,
-        email: document.querySelector('input[name="email"]').value,
-        password: document.querySelector('input[name="password"]').value,
-        role: document.getElementById('roleSelect').value
-      };
-      
-      // Here you would send the data to your backend
-      console.log('Creating user:', formData);
-      
-      // Show success message (you can customize this)
-      alert('User created successfully!');
-      
-      // Redirect to manage users page
-      window.location.href = '/manage_users';
-    });
+
   </script>
 </body>
 </html>

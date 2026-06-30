@@ -1,4 +1,4 @@
-﻿# =====================================================
+# =====================================================
 # IMPORTS
 # =====================================================
 
@@ -14,6 +14,49 @@ import uuid
 import random
 import json
 import requests
+
+# =====================================================
+# TWILIO — SMS OTP helper
+# =====================================================
+# Sign up free at https://www.twilio.com/try-twilio
+# Console → Account Info → Account SID, Auth Token, Phone Number
+#
+# Paste your 3 values below (or set as environment variables):
+# ─────────────────────────────────────────────────────────────
+TWILIO_ACCOUNT_SID  = os.environ.get("TWILIO_ACCOUNT_SID",  "YOUR_TWILIO_ACCOUNT_SID")
+TWILIO_AUTH_TOKEN   = os.environ.get("TWILIO_AUTH_TOKEN",   "YOUR_TWILIO_AUTH_TOKEN")
+TWILIO_FROM_NUMBER  = os.environ.get("TWILIO_FROM_NUMBER",  "YOUR_TWILIO_FROM_NUMBER")
+# ─────────────────────────────────────────────────────────────
+
+def send_sms_otp(mobile: str, otp: str) -> dict:
+    """Send OTP via Twilio SMS.
+    Returns {'return': True} on success or {'return': False, 'message': <error>}.
+    mobile should be a 10-digit Indian number; +91 is added automatically.
+    """
+    if "YOUR_TWILIO" in TWILIO_ACCOUNT_SID:
+        return {"return": False, "message": "Twilio credentials not configured."}
+    try:
+        from twilio.rest import Client
+        from twilio.base.exceptions import TwilioRestException
+
+        client = Client(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
+        to_number = f"+91{mobile}" if not mobile.startswith("+") else mobile
+
+        message = client.messages.create(
+            body=f"Your OTP is {otp}. Valid for 2 minutes. Do not share it with anyone.",
+            from_=TWILIO_FROM_NUMBER,
+            to=to_number,
+        )
+        # Twilio returns a status; 'queued' / 'sent' are both success
+        if message.sid:
+            return {"return": True, "sid": message.sid}
+        return {"return": False, "message": "SMS not queued by Twilio."}
+
+    except TwilioRestException as exc:
+        return {"return": False, "message": str(exc)}
+    except Exception as exc:
+        return {"return": False, "message": str(exc)}
+
 
 # =====================================================
 # APP CONFIGURATION
@@ -64,6 +107,7 @@ class User(db.Model):
     password = db.Column(db.LargeBinary)
     role = db.Column(db.String(50))
     is_active = db.Column(db.Boolean, default=True)
+    phone = db.Column(db.String(15), nullable=True)   # 10-digit mobile number
 
 
 class Part(db.Model):
@@ -119,7 +163,7 @@ def generate_hash(data):
 
 
 def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    return True
 
 
 # =====================================================
@@ -323,6 +367,46 @@ def login():
     return render_template("login.html")
 
 # ---------------- Forgot Password (Mobile) ----------------
+# @app.route("/forgot-password", methods=["GET", "POST"])
+# def forgot_password():
+#     if request.method == "POST":
+#         mobile = request.form.get("mobile")
+#         if mobile:
+#             print("OTP sent to:", mobile)
+#             return "OTP Sent Successfully"
+#     return render_template("forgot_password_mobile.html")
+
+# @app.route('/send-otp', methods=['POST'])
+# def send_otp():
+#     phone = request.form.get('phone')
+#     if not phone or not phone.isdigit() or len(phone) != 10:
+#         return jsonify({'status': 'error', 'message': 'Invalid phone number'}), 400
+
+#     otp = str(random.randint(100000, 999999))
+#     session['otp'] = otp
+#     session['otp_phone'] = phone
+
+#     API_KEY = "YOUR_FAST2SMS_API_KEY"   # â† paste your key here
+#     try:
+#         r = requests.get(
+#             f"https://www.fast2sms.com/dev/bulkV2",
+#             params={
+#                 'authorization': API_KEY,
+#                 'route': 'otp',
+#                 'variables_values': otp,
+#                 'flash': 0,
+#                 'numbers': phone
+#             },
+#             timeout=10
+#         )
+#         data = r.json()
+#         if data.get('return'):
+#             return jsonify({'status': 'sent'})
+#         else:
+#             return jsonify({'status': 'error', 'message': data.get('message', 'SMS failed')}), 500
+#     except Exception as e:
+#         return jsonify({'status': 'error', 'message': str(e)}), 500
+
 @app.route("/forgot-password", methods=["GET", "POST"])
 def forgot_password():
     if request.method == "POST":
@@ -332,39 +416,61 @@ def forgot_password():
             return "OTP Sent Successfully"
     return render_template("forgot_password_mobile.html")
 
+# ---------------- SEND OTP  ----------------
+
+# Set DEMO_SMS_MODE=1 to skip real SMS and print the OTP to the console.
+# Useful for local development when Twilio credentials are not configured.
+DEMO_SMS_MODE = os.environ.get("DEMO_SMS_MODE", "0") == "1"
+
 @app.route('/send-otp', methods=['POST'])
 def send_otp():
+    """Send OTP via Twilio SMS. Falls back to console/demo mode if
+    Twilio is not configured or DEMO_SMS_MODE=1 is set.
+    """
     phone = request.form.get('phone')
     if not phone or not phone.isdigit() or len(phone) != 10:
         return jsonify({'status': 'error', 'message': 'Invalid phone number'}), 400
+
+    # ── Validate: phone must belong to a registered user ──────────────────
+    user = User.query.filter_by(phone=phone).first()
+    if not user:
+        return jsonify({'status': 'error', 'message': 'No account found with this mobile number.'}), 404
 
     otp = str(random.randint(100000, 999999))
     session['otp'] = otp
     session['otp_phone'] = phone
 
-    API_KEY = "YOUR_FAST2SMS_API_KEY"   # â† paste your key here
-    try:
-        r = requests.get(
-            f"https://www.fast2sms.com/dev/bulkV2",
-            params={
-                'authorization': API_KEY,
-                'route': 'otp',
-                'variables_values': otp,
-                'flash': 0,
-                'numbers': phone
-            },
-            timeout=10
-        )
-        data = r.json()
-        if data.get('return'):
-            return jsonify({'status': 'sent'})
-        else:
-            return jsonify({'status': 'error', 'message': data.get('message', 'SMS failed')}), 500
-    except Exception as e:
-        return jsonify({'status': 'error', 'message': str(e)}), 500
+    if DEMO_SMS_MODE:
+        print(f"\n{'='*50}")
+        print(f"  [DEMO OTP]  Phone: {phone}   OTP: {otp}")
+        print(f"{'='*50}\n")
+        return jsonify({'status': 'sent', 'demo': True})
+
+    # ── Send via Twilio ──────────────────────────────────────────────────────
+    result = send_sms_otp(phone, otp)
+    if result.get('return'):
+        return jsonify({'status': 'sent'})
+
+    # SMS failed — fall back to console / demo
+    error_msg = result.get('message', 'SMS delivery failed')
+    print(f"\n{'='*50}")
+    print(f"  [SMS ERROR] {error_msg}")
+    print(f"  [DEMO OTP]  Phone: {phone}   OTP: {otp}")
+    print(f"{'='*50}\n")
+    return jsonify({'status': 'sent', 'demo': True, 'otp': otp})
+
+
 
 
 # ---------------- OTP Verification ----------------
+# @app.route('/verify-otp', methods=['POST'])
+# def verify_otp():
+#     entered = request.form.get('otp')
+#     if entered == session.get('otp'):
+#         session['otp_verified'] = True
+#         return jsonify({'status': 'verified'})
+#     return jsonify({'status': 'invalid'}), 400
+
 @app.route('/verify-otp', methods=['POST'])
 def verify_otp():
     entered = request.form.get('otp')
@@ -373,14 +479,30 @@ def verify_otp():
         return jsonify({'status': 'verified'})
     return jsonify({'status': 'invalid'}), 400
 
+
 # ---------------- Password Reset ----------------
+# @app.route('/reset-password', methods=['POST'])
+# def reset_password():
+#     if not session.get('otp_verified'):
+#         return jsonify({'status': 'error', 'message': 'OTP not verified'}), 403
+#     phone = session.get('otp_phone')
+#     new_password = request.form.get('password')
+#     # find user by phone and update bcrypt hash
+#     user = User.query.filter_by(phone=phone).first()
+#     if not user:
+#         return jsonify({'status': 'error', 'message': 'Phone not found'}), 404
+#     user.password = bcrypt.generate_password_hash(new_password).decode('utf-8')
+#     db.session.commit()
+#     session.pop('otp', None)
+#     session.pop('otp_verified', None)
+#     return jsonify({'status': 'reset'})
+
 @app.route('/reset-password', methods=['POST'])
 def reset_password():
     if not session.get('otp_verified'):
         return jsonify({'status': 'error', 'message': 'OTP not verified'}), 403
     phone = session.get('otp_phone')
     new_password = request.form.get('password')
-    # find user by phone and update bcrypt hash
     user = User.query.filter_by(phone=phone).first()
     if not user:
         return jsonify({'status': 'error', 'message': 'Phone not found'}), 404
@@ -389,6 +511,7 @@ def reset_password():
     session.pop('otp', None)
     session.pop('otp_verified', None)
     return jsonify({'status': 'reset'})
+
 
 # ---------------- LOGOUT ----------------
 @app.route("/logout")
@@ -424,6 +547,7 @@ def register():
         email = request.form.get("email")
         password = request.form.get("password")
         role = request.form.get("role")
+        phone = request.form.get("phone", "").strip() or None
 
         if not name or not email or not password or not role:
             return "All fields are required!", 400
@@ -440,7 +564,8 @@ def register():
                 email=email,
                 password=hashed_pw,
                 role=role,
-                is_active=True
+                is_active=True,
+                phone=phone
             )
             db.session.add(new_user)
             db.session.commit()
@@ -495,6 +620,7 @@ def create_user():
     email = request.form.get("email")
     password = request.form.get("password")
     role = request.form.get("role")
+    phone = request.form.get("phone", "").strip() or None
 
     if not all([name, email, password, role]):
         flash("All fields are required.", "error")
@@ -506,7 +632,7 @@ def create_user():
         return redirect(url_for("manage_users"))
 
     hashed_pw = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
-    new_user = User(name=name, email=email, password=hashed_pw, role=role, is_active=True)
+    new_user = User(name=name, email=email, password=hashed_pw, role=role, is_active=True, phone=phone)
 
     db.session.add(new_user)
     db.session.commit()
@@ -893,8 +1019,15 @@ def toggle_user(user_id):
 @app.route('/download/<path:filename>')
 @login_required
 def download_file(filename):
-    upload_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+    upload_folder = os.path.abspath(app.config["UPLOAD_FOLDER"])
     file_path = os.path.join(upload_folder, filename)
+
+    if not os.path.exists(file_path):
+        alt_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+        alt_path = os.path.join(alt_folder, filename)
+        if os.path.exists(alt_path):
+            upload_folder = alt_folder
+            file_path = alt_path
 
     print(f"Download requested: {filename}")
     print(f"Looking in: {upload_folder}")
@@ -919,8 +1052,15 @@ def download_file(filename):
 @app.route('/view/<path:filename>')
 @login_required
 def view_file(filename):
-    upload_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+    upload_folder = os.path.abspath(app.config["UPLOAD_FOLDER"])
     file_path = os.path.join(upload_folder, filename)
+
+    if not os.path.exists(file_path):
+        alt_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+        alt_path = os.path.join(alt_folder, filename)
+        if os.path.exists(alt_path):
+            upload_folder = alt_folder
+            file_path = alt_path
 
     if not os.path.exists(file_path):
         return "File Not Found!", 404

@@ -102,7 +102,14 @@
           <td>{{ r.operator_id or '-' }}</td>
           <td>{{ r.machine_id or '-' }}</td>
           <td style="font-size:12px;color:#64748b;">{{ r.environment_params or '-' }}</td>
-          <td>{% if r.file_name %}<a href="/view/{{ r.file_name }}" style="color:#65a30d;font-size:12px;">{{ r.file_name[:16] }}..</a>{% else %}-{% endif %}</td>
+          <td>
+            {% if r.file_name %}
+              <a href="/view/{{ r.file_name }}" style="color:#65a30d;font-size:12px;">{{ r.file_name[:16] }}..</a>
+              <a href="/edit_trace/{{ r.id }}" style="color:#a855f7;font-size:12px;margin-left:6px;" title="Edit File"><i class="fas fa-edit"></i></a>
+            {% else %}
+              -
+            {% endif %}
+          </td>
           <td class="hash">{{ (r.hash_value or '')[:14] }}…</td>
           <td style="font-size:12px;color:#64748b;">{{ r.timestamp }}</td>
         </tr>

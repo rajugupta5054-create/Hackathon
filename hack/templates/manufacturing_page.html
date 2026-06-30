@@ -106,7 +106,14 @@
           <td>{{ r.laser_power or '-' }}</td>
           <td>{{ r.melt_pool_status or '-' }}</td>
           <td>{{ r.build_time_minutes or '-' }}</td>
-          <td>{% if r.file_name %}<a href="/view/{{ r.file_name }}" style="color:#0ea5e9;font-size:12px;">{{ r.file_name[:16] }}..</a>{% else %}-{% endif %}</td>
+          <td>
+            {% if r.file_name %}
+              <a href="/view/{{ r.file_name }}" style="color:#0ea5e9;font-size:12px;">{{ r.file_name[:16] }}..</a>
+              <a href="/edit_trace/{{ r.id }}" style="color:#a855f7;font-size:12px;margin-left:6px;" title="Edit File"><i class="fas fa-edit"></i></a>
+            {% else %}
+              -
+            {% endif %}
+          </td>
           <td class="hash">{{ (r.hash_value or '')[:14] }}…</td>
           <td style="font-size:12px;color:#64748b;">{{ r.timestamp }}</td>
         </tr>

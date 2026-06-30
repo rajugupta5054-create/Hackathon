@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1112,7 +1112,14 @@
                             <td><a href="/traceability/{{ r.part_name }}" style="color:#10b981;font-weight:600;">{{ r.part_name }}</a></td>
                             <td><span class="status-badge in-progress">{{ r.inspection_type or "-" }}</span></td>
                             <td><span class="status-badge {{ 'passed' if r.inspection_result == 'PASS' else ('failed' if r.inspection_result == 'FAIL' else 'pending') }}">{{ r.inspection_result or 'Pending' }}</span></td>
-                            <td>{% if r.file_name %}<a href="/view/{{ r.file_name }}">{{ r.file_name[:18] }}..</a>{% else %}-{% endif %}</td>
+                            <td>
+                                {% if r.file_name %}
+                                    <a href="/view/{{ r.file_name }}">{{ r.file_name[:18] }}..</a>
+                                    <a href="/edit_trace/{{ r.id }}" style="color:#a855f7;font-size:12px;margin-left:6px;" title="Edit File"><i class="fas fa-edit"></i></a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
                             <td>{{ r.performed_by }}</td>
                             <td>{{ r.timestamp }}</td>
                             <td style="font-family:monospace;color:#92400e;font-size:12px;">{{ (r.hash_value or "")[:14] }}…</td>
